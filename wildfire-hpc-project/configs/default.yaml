@@ -1,0 +1,19 @@
+project:
+  name: wildfire-hpc-project
+  study_area: Nainital district, Uttarakhand, India
+  status: foundation
+simulation:
+  timestep_minutes: null  # define and justify during model calibration
+  neighbourhood: four_neighbour_baseline
+  update_scheme: double_buffer
+  spread_model: deterministic_baseline
+parallel:
+  openmp: planned
+  mpi: planned
+  cuda: conditional_on_gpu_access
+inputs:
+  fire_observations: data/processed/firms/
+  land_cover: data/processed/worldcover/
+  elevation: data/processed/srtm/
+  weather: data/processed/era5/
+  assets: data/processed/osm/

@@ -1,0 +1,31 @@
+# Initial Methodology and Modeling Assumptions
+
+## Data preparation
+1. Obtain and archive the AOI boundary and source datasets.
+2. Inspect metadata, temporal coverage, nodata, CRS, and spatial coverage.
+3. Select a model grid resolution appropriate to the coarsest influential inputs and computational budget. Do not assume that resampling ERA5 to 10 m creates 10 m weather information.
+4. Reproject to a suitable local metric CRS for distance, slope, and cell-neighbour calculations.
+5. Clip all layers to the AOI plus a buffer to reduce edge artefacts.
+6. Derive slope/aspect from the DEM and map land-cover categories to documented fuel-proxy classes.
+7. Align rasters to one grid and preserve a data-preparation manifest.
+
+## Spread model
+- Begin with a deterministic baseline and a clearly defined neighbourhood.
+- Use double buffering: read only the current timestep and write ignitions/state changes to a separate next timestep. Never update the active grid in place.
+- Add directional influence from wind speed/direction and upslope/down-slope terrain effects.
+- Use fuel/land-cover classes to modulate spread potential; non-fuel classes act as barriers or low-probability cells according to explicit rules.
+- Consider probabilistic spread only after the deterministic model is tested.
+- Track burned/active/unburned states and elapsed simulation time explicitly.
+
+## Parallelization
+- Keep the sequential implementation as the correctness reference.
+- OpenMP: parallelize independent cell updates with race-free read-current/write-next semantics.
+- MPI: partition the grid into subdomains with halo/ghost-cell exchange at each timestep.
+- CUDA: implement only after GPU allocation and compiler/runtime access are confirmed.
+- Benchmark identical inputs, parameters, and stopping conditions; report runtime, speedup, efficiency, and correctness differences.
+
+## Validation and interpretation
+- Compare simulated ignition/spread patterns with selected historical events where temporal and spatial data permit.
+- Treat FIRMS detections as sampled observations with overpass and detection limitations, not exact fire-front truth.
+- Perform sensitivity tests for wind, fuel mapping, cell size, and spread coefficients.
+- Arrival time and exposure outputs are conditional scenario estimates. Document uncertainty and avoid presenting them as official warnings.

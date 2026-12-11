@@ -1,0 +1,27 @@
+# Raw and processed geospatial data
+/data/raw/**
+/data/processed/**
+/data/external/**
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+!/data/external/.gitkeep
+
+# Build outputs
+/build/
+/bin/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+__pycache__/
+.pytest_cache/
