@@ -1,6 +1,13 @@
 # Raw and processed geospatial data
 /data/raw/**
 /data/processed/**
+# Track validated administrative boundaries
+!/data/
+!/data/processed/
+!/data/processed/boundary/
+!/data/processed/boundary/*.gpkg
+!/data/processed/boundary/*.geojson
+
 /data/external/**
 !/data/raw/.gitkeep
 !/data/processed/.gitkeep
