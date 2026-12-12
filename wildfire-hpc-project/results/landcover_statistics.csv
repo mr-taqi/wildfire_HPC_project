@@ -1,0 +1,9 @@
+class_code,class_name,pixel_count,percentage
+10,Tree cover,44104772,82.649
+20,Shrubland,426272,0.7988
+30,Grassland,3083140,5.7776
+40,Cropland,4542915,8.5131
+50,Built-up,774055,1.4505
+60,Bare / sparse vegetation,390657,0.7321
+80,Permanent water bodies,39149,0.0734
+90,Herbaceous wetland,2976,0.0056
