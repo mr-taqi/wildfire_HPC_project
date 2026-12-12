@@ -38,30 +38,47 @@ For every acquired file, record: source URL, access date, product/version, date 
 - **AOI boundary:** A Survey of India district-boundary dataset is listed by the National Water Data Portal with KML, GeoJSON, and SHP resources; geoBoundaries also documents ADM2 downloads. The Nainital polygon still needs to be downloaded and checked.
 
 
+# Data Sources
 
-## Nainital District Boundary
+## 1. Nainital District Boundary
 
 - Source: Survey of India
 - Provider: National Water Data Portal
 - State: Uttarakhand
-- District code: 051
+- District: Nainital
+- District Code: 051
 - Geometry: MultiPolygon
-- Features: 1
+- Feature Count: 1
 - Original CRS: EPSG:7755
 - GeoJSON CRS: EPSG:4326
-- Geometry validity: Valid
-- Calculated area: 3869.8655 km²
+- Geometry Validity: Valid
+- Calculated Area: 3869.8655 km²
 
-### Geographic extent
+### Geographic Extent
+
 - West: 78.850893
 - East: 79.976824
 - South: 28.978435
 - North: 29.612035
 
 ### Files
+
 - data/raw/boundary/district_boundaries.zip
 - data/processed/boundary/nainital_boundary.gpkg
 - data/processed/boundary/nainital_boundary.geojson
+
+### Processing
+
+The Nainital district feature was extracted from the
+national district boundary dataset using GDAL.
+
+The original source archive was preserved.
+
+The GeoPackage retains EPSG:7755.
+The GeoJSON was transformed to EPSG:4326.
+
+Geometry validity was checked using ST_IsValid.
+Area was calculated using ST_Area.
 
 
 **Conclusion:** All five primary thematic data families have a credible public acquisition path. This confirms source availability, not successful local download or complete Nainital-specific coverage. The boundary file and actual clipped sample files are the next verification gates.
