@@ -1,0 +1,11 @@
+fuel_code,fuel_name,burnable,spread_factor,pixel_count,percentage
+1,forest,True,1.0,32967530,82.6427
+2,shrub,True,1.2,319713,0.8015
+3,grass,True,1.1,2304709,5.7774
+4,cropland,True,0.6,3396796,8.5151
+5,sparse_vegetation,True,0.2,292168,0.7324
+6,built_up,False,0.0,579217,1.452
+7,snow_or_water,False,0.0,29239,0.0733
+8,wetland,True,0.3,2253,0.0056
+9,mangrove,True,0.8,0,0.0
+10,moss_lichen,True,0.4,0,0.0

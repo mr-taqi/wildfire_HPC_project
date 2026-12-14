@@ -32,3 +32,6 @@
 *.tmp
 __pycache__/
 .pytest_cache/
+
+# Python virtual environments
+.venv/

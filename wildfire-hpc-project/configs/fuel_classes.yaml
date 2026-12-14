@@ -1,0 +1,75 @@
+metadata:
+  name: Nainital preliminary fuel classification
+  version: 1.0
+  source: ESA WorldCover 2021
+  status: provisional
+  description: >
+    Maps ESA WorldCover classes to simplified fuel categories
+    for the initial wildfire simulation.
+
+# Fuel codes are output raster values.
+# 0 is reserved for NoData.
+fuel_classes:
+  1:
+    name: forest
+    burnable: true
+    spread_factor: 1.0
+
+  2:
+    name: shrub
+    burnable: true
+    spread_factor: 1.2
+
+  3:
+    name: grass
+    burnable: true
+    spread_factor: 1.1
+
+  4:
+    name: cropland
+    burnable: true
+    spread_factor: 0.6
+
+  5:
+    name: sparse_vegetation
+    burnable: true
+    spread_factor: 0.2
+
+  6:
+    name: built_up
+    burnable: false
+    spread_factor: 0.0
+
+  7:
+    name: snow_or_water
+    burnable: false
+    spread_factor: 0.0
+
+  8:
+    name: wetland
+    burnable: true
+    spread_factor: 0.3
+
+  9:
+    name: mangrove
+    burnable: true
+    spread_factor: 0.8
+
+  10:
+    name: moss_lichen
+    burnable: true
+    spread_factor: 0.4
+
+# ESA WorldCover code -> simulation fuel code
+worldcover_mapping:
+  10: 1
+  20: 2
+  30: 3
+  40: 4
+  50: 6
+  60: 5
+  70: 7
+  80: 7
+  90: 8
+  95: 9
+  100: 10

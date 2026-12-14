@@ -288,3 +288,59 @@ Administrative boundary extraction, land-cover acquisition, raster clipping, ini
 The prepared datasets will form the initial environmental foundation for subsequent wildfire modelling and HPC implementation.
 
 **Status:** Geospatial foundation established; further validation and environmental data acquisition pending.
+
+
+
+### 14 December 2026 – Fuel Classification and UTM Processing
+
+**Completed:**
+- Created a YAML-based fuel classification configuration.
+- Defined 10 simplified fuel categories.
+- Implemented WorldCover-to-fuel mapping using Python, GDAL and NumPy.
+- Generated the initial geographic fuel classification raster (EPSG:4326).
+- Generated a separate projected fuel classification raster (EPSG:32644).
+- Confirmed 10 m spatial resolution for the projected raster.
+- Exported separate geographic and projected fuel statistics.
+- Verified the consistency of fuel-class distributions across both outputs.
+
+**Projected raster statistics:**
+- Dimensions: 10,909 × 7,085.
+- Valid pixels: 39,891,625.
+- Forest coverage: approximately 82.64%.
+- Grass coverage: approximately 5.78%.
+- Cropland coverage: approximately 8.52%.
+
+**Technical decisions:**
+- Retained the original geographic raster.
+- Selected EPSG:32644 for metric-based simulation processing.
+- Kept fuel spread coefficients provisional pending calibration.
+
+**Next milestone:**
+Elevation data acquisition and processing (DEM), followed by spatial alignment with the fuel classification raster.
+
+
+### 14 December 2026 - SRTM Data Acquisition and Validation
+
+- Downloaded four SRTM 1 Arc-Second Global tiles
+  from USGS EarthExplorer.
+- Stored original GeoTIFF files under
+  data/raw/elevation/tiles/.
+- Validated all four tiles using GDAL.
+- Confirmed dimensions: 3601 x 3601 pixels.
+- Confirmed horizontal CRS: EPSG:4326.
+- Confirmed angular resolution: 1 arc-second.
+- Confirmed geographic coverage of Nainital district.
+- Pending: NoData and elevation-value validation.
+- Next: Build elevation mosaic and crop to district boundary.
+
+
+### SRTM Validation and Mosaic Creation
+
+- Validated four SRTM GeoTIFF tiles.
+- Confirmed raster data type: Int16.
+- Confirmed CRS: EPSG:4326.
+- Confirmed resolution: 1 arc-second.
+- Confirmed NoData value: -32767.
+- Created a virtual elevation mosaic using gdalbuildvrt.
+- Preserved source and destination NoData values.
+- Next: Reproject and crop elevation mosaic to Nainital.
