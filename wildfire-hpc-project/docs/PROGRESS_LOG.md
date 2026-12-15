@@ -344,3 +344,84 @@ Elevation data acquisition and processing (DEM), followed by spatial alignment w
 - Created a virtual elevation mosaic using gdalbuildvrt.
 - Preserved source and destination NoData values.
 - Next: Reproject and crop elevation mosaic to Nainital.
+### 15 December 2026 – Terrain Processing and Raster Grid Alignment
+
+**Completed:**
+
+- Created an SRTM virtual elevation mosaic from four 1 Arc-Second tiles.
+- Clipped the elevation mosaic to the Nainital district boundary.
+- Reprojected the DEM from EPSG:4326 to UTM Zone 44N (EPSG:32644).
+- Generated terrain slope using GDAL.
+- Generated terrain aspect using GDAL.
+- Resampled the 10 m fuel classification raster to the DEM grid.
+- Used nearest-neighbour resampling to preserve categorical fuel-class values.
+- Validated the spatial alignment of DEM, slope, aspect and fuel rasters.
+
+**DEM output:**
+
+- File: data/processed/elevation/nainital_dem_utm44n.tif
+- Dimensions: 3782 × 2456 pixels.
+- CRS: EPSG:32644.
+- Pixel size: approximately 28.84 m.
+- Data type: Int16.
+- NoData: -9999.
+- Minimum elevation: 210 m.
+- Maximum elevation: 2632 m.
+- Mean elevation: approximately 883.14 m.
+
+**Slope output:**
+
+- File: data/processed/elevation/nainital_slope.tif
+- Data type: Float32.
+- Minimum: 0 degrees.
+- Maximum: approximately 72.33 degrees.
+- Mean: approximately 15.42 degrees.
+- NoData: -9999.
+
+**Aspect output:**
+
+- File: data/processed/elevation/nainital_aspect.tif
+- Data type: Float32.
+- Minimum: 0 degrees.
+- Maximum: approximately 359.81 degrees.
+- Mean: approximately 182.06 degrees.
+- NoData: -9999.
+- Aspect represents terrain orientation in degrees. Its arithmetic mean should not be interpreted as evidence of a dominant facing direction because aspect is a circular variable.
+
+**Aligned fuel raster:**
+
+- File: data/processed/fuel/nainital_fuel_classes_aligned_utm44n.tif
+- Original resolution: 10 m.
+- Output resolution: approximately 28.84 m.
+- Resampling method: nearest neighbour.
+- Data type: Byte.
+- Valid class range: 1–8.
+- NoData: 0.
+
+**Common simulation grid validation:**
+
+All four rasters have identical:
+
+- Dimensions: 3782 × 2456.
+- CRS: EPSG:32644.
+- Origin: approximately (291374.2315, 3276955.3303).
+- Pixel width: approximately 28.8415 m.
+- Pixel height: approximately -28.8430 m.
+
+This establishes a common spatial grid for subsequent simulation development.
+
+**Technical decisions and limitations:**
+
+- Selected the projected DEM grid as the reference grid for terrain and fuel inputs.
+- Used bilinear resampling for continuous elevation data during reprojection.
+- Used nearest-neighbour resampling for categorical fuel data.
+- Fine-scale fuel variations from the original 10 m raster may be lost during resampling to approximately 29 m.
+- Matching grid metadata confirms spatial alignment but does not independently establish pixel-by-pixel NoData mask consistency.
+- The resulting datasets are research and simulation inputs, not operational wildfire forecasts.
+
+**Next milestone:**
+
+- Complete final input-data quality checks.
+- Define the simulation grid and cell-state representation in C++.
+- Implement a sequential wildfire spread baseline.
+- Introduce wind and terrain effects after establishing the baseline model.

@@ -81,4 +81,124 @@ Geometry validity was checked using ST_IsValid.
 Area was calculated using ST_Area.
 
 
-**Conclusion:** All five primary thematic data families have a credible public acquisition path. This confirms source availability, not successful local download or complete Nainital-specific coverage. The boundary file and actual clipped sample files are the next verification gates.
+<!-- **Conclusion:** All five primary thematic data families have a credible public acquisition path. This confirms source availability, not successful local download or complete Nainital-specific coverage. The boundary file and actual clipped sample files are the next verification gates. -->
+
+## 6. Data Acquisition and Processing Status – 15 December 2026
+
+This section supersedes earlier pending-status statements where the corresponding data has since been acquired and processed.
+
+### 6.1 Nainital District Boundary
+
+**Status: Acquired and processed**
+
+- Source: Survey of India district-boundary dataset, accessed through the National Water Data Portal.
+- District: Nainital, Uttarakhand.
+- Processed files:
+  - data/processed/boundary/nainital_boundary.gpkg
+  - data/processed/boundary/nainital_boundary.geojson
+- Original GeoPackage CRS: EPSG:7755.
+- GeoJSON CRS: EPSG:4326.
+- Geometry: MultiPolygon.
+- Feature count: 1.
+
+### 6.2 ESA WorldCover 2021
+
+**Status: Acquired and processed**
+
+- Product: ESA WorldCover 2021.
+- Product version: V2.0.0.
+- Source tile: N27E078.
+- Native spatial resolution: 10 m.
+- CRS: EPSG:4326.
+- License: CC-BY 4.0.
+- Used to derive simplified wildfire fuel classes.
+- Fuel classification was also projected to EPSG:32644.
+
+### 6.3 SRTM Elevation Data
+
+**Status: Acquired, validated and processed**
+
+- Product: SRTM 1 Arc-Second Global.
+- Source: USGS EarthExplorer.
+- Source tiles:
+  - N28E078
+  - N28E079
+  - N29E078
+  - N29E079
+- Source CRS: EPSG:4326.
+- Source resolution: 1 arc-second.
+- Source data type: Int16.
+- Source NoData: -32767.
+
+**Processing:**
+
+1. Created a virtual mosaic using GDAL.
+2. Clipped the mosaic using the Nainital district boundary.
+3. Reprojected the DEM to EPSG:32644.
+4. Generated slope and aspect rasters using GDAL.
+
+**Processed outputs:**
+
+- data/processed/elevation/nainital_srtm_mosaic.vrt
+- data/processed/elevation/nainital_dem_utm44n.tif
+- data/processed/elevation/nainital_slope.tif
+- data/processed/elevation/nainital_aspect.tif
+
+**Output DEM characteristics:**
+
+- Dimensions: 3782 × 2456.
+- CRS: EPSG:32644.
+- Pixel size: approximately 28.84 m.
+- Data type: Int16.
+- NoData: -9999.
+- Elevation range: 210–2632 m.
+
+### 6.4 Fuel Classification Grid Alignment
+
+**Status: Completed**
+
+The original projected fuel classification raster has a 10 m resolution. It was resampled to match the projected DEM grid.
+
+- Input: data/processed/fuel/nainital_fuel_classes_2021_utm44n.tif
+- Output: data/processed/fuel/nainital_fuel_classes_aligned_utm44n.tif
+- Resampling method: nearest neighbour.
+- Output data type: Byte.
+- Valid fuel classes: 1–8.
+- NoData: 0.
+
+Nearest-neighbour resampling was selected because fuel classes are categorical values. Interpolating class numbers using bilinear resampling would create invalid intermediate categories.
+
+### 6.5 Common Raster Grid
+
+The following four rasters have matching grid dimensions, coordinate reference system, origin and pixel size:
+
+- nainital_dem_utm44n.tif
+- nainital_slope.tif
+- nainital_aspect.tif
+- nainital_fuel_classes_aligned_utm44n.tif
+
+Common grid:
+
+- Dimensions: 3782 × 2456.
+- CRS: EPSG:32644.
+- Pixel width: approximately 28.8415 m.
+- Pixel height: approximately -28.8430 m.
+
+This common grid will be used as the spatial foundation for the C++ wildfire simulation.
+
+**Important limitation:** Resampling the original 10 m fuel raster to approximately 29 m reduces spatial detail. The aligned raster is suitable for the initial regional simulation, but fine-scale fuel patterns may not be preserved.
+
+### 6.6 Remaining Data Requirements
+
+The following datasets and processing tasks remain pending:
+
+- Historical wildfire observations for model initialization and validation.
+- Historical or representative weather inputs, including wind speed and direction.
+- Additional environmental inputs such as humidity or fuel moisture, subject to availability.
+- Settlements, roads and other relevant exposure layers.
+- Final validation of raster NoData masks and simulation input values.
+
+Data acquisition and processing status must be updated as each dataset is verified. A documented public source or download route alone does not count as a successfully acquired dataset.
+
+
+**Conclusion:** The Nainital district boundary, ESA WorldCover-derived fuel classification and SRTM terrain datasets have been acquired and processed for the study region. The DEM, slope, aspect and aligned fuel rasters now share a common projected grid. Historical fire observations, weather inputs and exposure datasets remain pending. Further data validation and model calibration are required before simulation results can be interpreted.
