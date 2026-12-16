@@ -425,3 +425,75 @@ This establishes a common spatial grid for subsequent simulation development.
 - Define the simulation grid and cell-state representation in C++.
 - Implement a sequential wildfire spread baseline.
 - Introduce wind and terrain effects after establishing the baseline model.
+
+---
+
+## 2026-12-16 - Final Raster Input Validation
+
+### Objective
+
+Complete geospatial input quality validation before
+starting sequential C++ simulation development.
+
+### Work completed
+
+- Verified local Python and GDAL environment.
+- Confirmed existing fuel classification configuration.
+- Implemented scripts/validate_simulation_inputs.py.
+- Verified spatial alignment of all four input rasters.
+- Validated fuel codes and terrain value ranges.
+- Quantified cross-raster NoData inconsistencies.
+- Identified undefined aspect on flat terrain.
+- Generated a common binary simulation-domain mask.
+- Reopened and verified the generated mask.
+- Documented the simulation-grid contract.
+
+### Results
+
+- Grid dimensions: 2456 x 3782
+- Total cells: 9288592
+- CRS: EPSG:32644
+- Unknown fuel codes: 0
+- Invalid slope values: 0
+- Invalid aspect values: 0
+- Original inconsistent cells: 35789
+- Flat cells preserved: 14435
+- Remaining inconsistent cells excluded: 21354
+- Valid simulation domain: 4775972
+- Excluded cells: 4512620
+- Burnable cells: 4703126
+- Non-burnable cells: 72846
+- Domain coverage: 51.4176%
+
+### Generated files
+
+- scripts/validate_simulation_inputs.py
+- data/processed/simulation/nainital_simulation_domain_mask.tif
+- docs/SIMULATION_GRID_CONTRACT.md
+
+### Technical decision
+
+Preserve valid flat-terrain cells when aspect is
+undefined. Exclude cells with incomplete required
+inputs. Keep domain validity separate from fuel
+burnability.
+
+This decision remains subject to mentor review.
+
+### Validation status
+
+PASSED
+
+### Next development checkpoint
+
+Begin sequential C++ simulation foundation using
+a small controlled test grid.
+
+Retain the agreed four-neighbour baseline,
+synchronous double-buffered updates,
+wind-dependent diagonal extension,
+and subsequent OpenMP and MPI parallelization.
+
+No C++ simulation implementation was performed
+during this session.
+
