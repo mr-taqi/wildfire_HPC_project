@@ -497,3 +497,65 @@ and subsequent OpenMP and MPI parallelization.
 No C++ simulation implementation was performed
 during this session.
 
+---
+
+## 2026-12-17 - Sequential C++ Simulation Foundation
+
+### Objective
+
+Implement and verify the fundamental Grid and
+FireState modules before introducing fire spread.
+
+### Work completed
+
+- Verified C++17 compiler compatibility.
+- Implemented one-byte CellState enumeration.
+- Implemented contiguous row-major Grid storage.
+- Added checked indexing and boundary handling.
+- Implemented independent current and next buffers.
+- Implemented constant-time buffer role switching.
+- Added timestep bookkeeping.
+- Implemented automated correctness tests.
+- Executed Grid regression tests.
+- Documented the C++ simulation foundation.
+
+### Technical decisions
+
+- Use C++17 and standard-library containers.
+- Use one-byte fire-state representation.
+- Use contiguous row-major storage.
+- Keep the current buffer read-only during updates.
+- Switch buffer indices instead of copying arrays.
+- Require complete next-buffer writes before advancing.
+
+### Validation results
+
+- Grid tests: 7/7 passed.
+- FireState tests: 7/7 passed.
+- Grid regression tests: passed.
+- Compiler warnings reported: 0.
+- Total distinct correctness tests: 14/14 passed.
+
+### Generated files
+
+- include/CellState.hpp
+- include/Grid.hpp
+- include/FireState.hpp
+- src/Grid.cpp
+- src/FireState.cpp
+- tests/test_grid.cpp
+- tests/test_fire_state.cpp
+- docs/CPP_SIMULATION_FOUNDATION.md
+
+### Validation status
+
+PASSED
+
+### Next development checkpoint
+
+Implement the deterministic four-neighbour
+SpreadModel and verify synchronous propagation
+using small controlled test grids.
+
+Actual wildfire propagation has not yet been
+implemented.
