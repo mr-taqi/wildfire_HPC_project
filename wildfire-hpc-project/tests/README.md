@@ -1,45 +1,61 @@
 # Correctness Tests
 
-The sequential implementation must be verified
+Computational correctness must be established
 before parallel optimization.
 
-## Current tests
+## Implemented test suites
 
-- test_grid.cpp: Seven Grid correctness tests.
-- test_fire_state.cpp: Seven FireState tests.
+| File | Tests |
+| --- | ---: |
+| test_grid.cpp | 7 |
+| test_fire_state.cpp | 7 |
+| test_spread_model.cpp | 8 |
+| test_sequential_runner.cpp | 4 |
+| test_simulation_correctness.cpp | 4 |
+| Total | 30 |
 
-## Running the tests
+## Running all tests
 
-Run from the project root.
+Run the following commands from the project root.
 
-    g++ -std=c++17 -Wall -Wextra -Wpedantic \
-        -Werror -O0 -g -Iinclude \
-        src/Grid.cpp tests/test_grid.cpp \
-        -o /tmp/wildfire_grid_tests
+    (
+    set -e
 
-    /tmp/wildfire_grid_tests
+    for suite in grid fire_state spread_model \
+        sequential_runner simulation_correctness
+    do
+        g++ -std=c++17 \
+            -Wall -Wextra -Wpedantic -Werror \
+            -O0 -g -Iinclude \
+            src/Grid.cpp \
+            src/FireState.cpp \
+            src/SpreadModel.cpp \
+            src/SequentialRunner.cpp \
+            "tests/test_${suite}.cpp" \
+            -o "/tmp/wildfire_test_${suite}"
 
-    g++ -std=c++17 -Wall -Wextra -Wpedantic \
-        -Werror -O0 -g -Iinclude \
-        src/Grid.cpp src/FireState.cpp \
-        tests/test_fire_state.cpp \
-        -o /tmp/wildfire_fire_state_tests
+        "/tmp/wildfire_test_${suite}"
+    done
 
-    /tmp/wildfire_fire_state_tests
+    echo "ALL 30 TESTS PASSED"
+    )
 
 Do not define NDEBUG when compiling these tests.
 
 ## Latest verified results
 
-Date: 2026-12-17
+Date: 2026-12-18
 
-Grid: 7/7 passed.
-FireState: 7/7 passed.
+All 30 correctness tests passed.
 
-## Future tests
+The standalone synthetic simulation also
+completed successfully.
 
-- Four-neighbour propagation.
-- Synchronous timestep correctness.
-- Boundary and barrier handling.
+## Future validation
+
+- Arrival-time tracking correctness.
+- Environmental input validation.
 - Wind-dependent diagonal propagation.
-- Sequential and parallel result equivalence.
+- Sequential and OpenMP equivalence.
+- Sequential and MPI equivalence.
+- Historical wildfire validation.

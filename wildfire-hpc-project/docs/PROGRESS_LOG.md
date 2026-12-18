@@ -559,3 +559,78 @@ using small controlled test grids.
 
 Actual wildfire propagation has not yet been
 implemented.
+
+---
+
+## 2026-12-18 - Sequential Wildfire Propagation
+
+### Objective
+
+Complete and verify the initial sequential
+deterministic wildfire simulation engine.
+
+### Work completed
+
+- Implemented four-neighbour SpreadModel.
+- Implemented synchronous propagation rules.
+- Implemented SequentialRunner.
+- Created the standalone simulation executable.
+- Executed the 9 x 9 synthetic experiment.
+- Completed Grid and FireState regression tests.
+- Verified propagation and boundary handling.
+- Verified non-burnable and excluded cells.
+- Verified multiple ignition sources.
+- Verified forward and reverse traversal agreement.
+- Verified complete experiment spatial states.
+- Documented the sequential simulation.
+- Recorded Experiment 001.
+
+### Technical decisions
+
+- Preserve four-neighbour baseline propagation.
+- Use guaranteed ignition temporarily.
+- Preserve burning states until physical burning
+  duration is defined.
+- Keep propagation rules separate from execution.
+- Verify complete cell-state grids rather than
+  relying only on aggregate counts.
+
+### Validation results
+
+- Grid: 7/7 passed.
+- FireState: 7/7 passed.
+- SpreadModel: 8/8 passed.
+- SequentialRunner: 4/4 passed.
+- Extended correctness: 4/4 passed.
+- Total: 30/30 tests passed.
+- Compiler warnings reported: 0.
+- Standalone simulation: successful.
+- Experiment 001: passed.
+- Complete experiment comparisons: 1053 passed.
+- Traversal-order comparisons: 1188 passed.
+
+### Generated files
+
+- include/SpreadModel.hpp
+- include/SequentialRunner.hpp
+- src/SpreadModel.cpp
+- src/SequentialRunner.cpp
+- src/main.cpp
+- tests/test_spread_model.cpp
+- tests/test_sequential_runner.cpp
+- tests/test_simulation_correctness.cpp
+- docs/SEQUENTIAL_SIMULATION.md
+- docs/EXPERIMENT_001.md
+
+### Validation status
+
+PASSED
+
+### Next development checkpoint
+
+Establish a reproducible build and test workflow
+before implementing arrival timestep tracking
+and real-world environmental input integration.
+
+Physical wildfire predictive accuracy and HPC
+performance have not yet been established.
