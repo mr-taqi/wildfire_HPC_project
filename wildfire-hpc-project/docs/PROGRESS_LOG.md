@@ -634,3 +634,95 @@ and real-world environmental input integration.
 
 Physical wildfire predictive accuracy and HPC
 performance have not yet been established.
+
+---
+
+## 2026-12-21 - Permanent CMake Build System
+
+### Objective
+
+Establish a reproducible build and correctness
+testing workflow before extending the sequential
+wildfire simulation engine.
+
+### Work completed
+
+- Installed CMake 4.5.2.
+- Created the root CMakeLists.txt.
+- Configured C++17 and strict compiler warnings.
+- Created the wildfire_core static library.
+- Configured the wildfire_sim executable.
+- Registered five correctness suites with CTest.
+- Implemented separate Debug and Release builds.
+- Preserved runtime assertions in Release tests.
+- Verified compiler flags for all test targets.
+- Compared Debug and Release simulation outputs.
+- Verified Git exclusions for build artifacts.
+- Updated project and test documentation.
+
+### Technical decisions
+
+- Minimum CMake version: 3.16.
+- Reusable static simulation library.
+- Separate Debug and Release directories.
+- Preserve existing sequential behaviour.
+- Retain C++17 and strict compiler warnings.
+- Keep runtime assertions active in tests.
+- Use Release builds for future benchmarking.
+- Exclude generated build artifacts from Git.
+
+### Validation results
+
+- Debug build: successful.
+- Release build: successful.
+- Debug suites: 5/5 passed.
+- Release suites: 5/5 passed.
+- Correctness cases: 30/30 in each configuration.
+- Compiler warnings reported: 0.
+- Release optimization: -O3 verified.
+- Release test assertions: verified for all suites.
+- Standalone simulation: successful.
+- Debug and Release outputs: identical.
+- Generated build artifacts: correctly ignored.
+- Existing simulation source files: unchanged
+  according to project Git status.
+
+### Validation environment
+
+- Apple Silicon macOS (ARM64).
+- Apple Clang 21.0.0.
+- CMake 4.5.2.
+- Unix Makefiles generator.
+
+### Generated files
+
+- CMakeLists.txt
+
+### Updated files
+
+- README.md
+- tests/README.md
+- docs/PROGRESS_LOG.md
+
+### Validation status
+
+PASSED ON MACOS
+
+PARAM compatibility remains pending.
+
+### Next development checkpoint
+
+Implement arrival timestep tracking while
+preserving deterministic four-neighbour
+propagation and synchronous updates.
+
+Verify first ignition timesteps, permanent
+arrival records, excluded cells, non-burnable
+cells, multiple ignition sources, and the
+complete synthetic Experiment 001.
+
+Subsequently integrate the validated Nainital
+geographical inputs.
+
+Physical predictive accuracy and HPC
+performance remain unverified.

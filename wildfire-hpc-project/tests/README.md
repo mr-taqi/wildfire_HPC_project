@@ -16,40 +16,78 @@ before parallel optimization.
 
 ## Running all tests
 
-Run the following commands from the project root.
+Run these commands from the project root.
 
-    (
-    set -e
+### Debug configuration
 
-    for suite in grid fire_state spread_model \
-        sequential_runner simulation_correctness
-    do
-        g++ -std=c++17 \
-            -Wall -Wextra -Wpedantic -Werror \
-            -O0 -g -Iinclude \
-            src/Grid.cpp \
-            src/FireState.cpp \
-            src/SpreadModel.cpp \
-            src/SequentialRunner.cpp \
-            "tests/test_${suite}.cpp" \
-            -o "/tmp/wildfire_test_${suite}"
+    cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+    cmake --build build/debug --parallel 4
+    (cd build/debug && ctest --output-on-failure)
 
-        "/tmp/wildfire_test_${suite}"
-    done
+### Release configuration
 
-    echo "ALL 30 TESTS PASSED"
-    )
+    cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    cmake --build build/release --parallel 4
+    (cd build/release && ctest --output-on-failure)
 
-Do not define NDEBUG when compiling these tests.
+CTest registers five executables containing
+30 documented correctness test cases.
+
+All test executables link against wildfire_core.
+
+## Assertion policy
+
+Release builds normally define NDEBUG.
+
+The CMake configuration applies -UNDEBUG to
+GCC and Clang test targets after -DNDEBUG.
+
+Runtime assertions remain active in optimized
+test executables.
+
+## Debug and Release equivalence
+
+    ./build/debug/wildfire_sim > build/debug/simulation_output.txt
+    ./build/release/wildfire_sim > build/release/simulation_output.txt
+    diff -u build/debug/simulation_output.txt build/release/simulation_output.txt
+
+The deterministic synthetic simulation is
+expected to produce identical textual output.
 
 ## Latest verified results
 
-Date: 2026-12-18
+Date: 2026-12-21
 
-All 30 correctness tests passed.
+Environment:
 
-The standalone synthetic simulation also
-completed successfully.
+- Apple Silicon macOS (ARM64).
+- Apple Clang 21.0.0.
+- CMake 4.5.2.
+- C++17.
+
+| Test suite | Debug | Release |
+| --- | --- | --- |
+| Grid | Passed | Passed |
+| FireState | Passed | Passed |
+| SpreadModel | Passed | Passed |
+| SequentialRunner | Passed | Passed |
+| Simulation correctness | Passed | Passed |
+
+- Debug: 5/5 suites passed.
+- Release: 5/5 suites passed.
+- All 30 documented correctness cases passed
+  in both configurations.
+- Release assertion flags verified for all
+  five test executables.
+- Standalone synthetic simulation successful.
+- Debug and Release outputs identical.
+- Generated build artifacts excluded from Git.
+
+Computational correctness has been established
+for the tested scenarios.
+
+Physical predictive accuracy, HPC performance,
+and PARAM portability remain unverified.
 
 ## Future validation
 

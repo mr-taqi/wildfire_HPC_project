@@ -2,7 +2,7 @@
 
 A research prototype that combines geospatial and environmental data with a parallel wildfire-spread simulator to estimate potential fire progression and identify exposed settlements, roads, and critical assets.
 
-> **Status:** Foundation / data acquisition planning  
+> **Status:** Sequential baseline validated; CMake build system operational
 > **Study area (provisional lock):** Nainital district, Uttarakhand, India  
 > **Project start:** 11 December 2026
 
@@ -29,12 +29,15 @@ wildfire-hpc-project/
 ├── scripts/               # Data preparation and utility scripts
 ├── src/                   # C++ implementation
 ├── tests/                 # Unit and regression tests
+├── build/                # Generated build outputs
+├── CMakeLists.txt         # C++ build configuration
 └── README.md
 ```
 
 ## Initial technology plan
 
-- **Core:** C++17 or newer
+- **Core:** C++17
+- **Build and testing:** CMake 3.16+, CTest
 - **Parallelism:** OpenMP, MPI; CUDA subject to GPU availability
 - **Geospatial preprocessing:** GDAL/OGR, PROJ, QGIS and/or Python tooling
 - **Data formats:** GeoTIFF, CSV, NetCDF, GeoPackage/GeoJSON
@@ -47,6 +50,45 @@ wildfire-hpc-project/
 3. Implement and test a sequential double-buffered spread model.
 4. Add wind and terrain effects with explicit, documented assumptions.
 5. Parallelize and benchmark; validate output and limitations.
+
+## Building and running the simulation
+
+### Prerequisites
+
+- C++17-compatible GCC or Clang compiler.
+- CMake 3.16 or newer.
+- Make or another supported build tool.
+
+Run these commands from the project root.
+
+### Debug build
+
+    cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+    cmake --build build/debug --parallel 4
+    ./build/debug/wildfire_sim
+    (cd build/debug && ctest --output-on-failure)
+
+### Release build
+
+    cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    cmake --build build/release --parallel 4
+    ./build/release/wildfire_sim
+    (cd build/release && ctest --output-on-failure)
+
+### Build architecture
+
+- wildfire_core: reusable static simulation library.
+- wildfire_sim: standalone sequential executable.
+- Five CTest suites covering 30 correctness cases.
+
+Runtime assertions remain enabled in Release tests.
+
+Generated build artifacts are excluded from Git.
+
+Both configurations have been validated on Apple Silicon
+macOS using Apple Clang 21.0.0 and CMake 4.5.2.
+
+PARAM compatibility remains unverified.
 
 ## Reproducibility and limitations
 
