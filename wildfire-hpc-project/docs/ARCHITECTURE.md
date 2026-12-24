@@ -69,3 +69,28 @@ See [Arrival-Time Tracking](ARRIVAL_TIME_TRACKING.md).
 
 Geospatial outputs, environmental spread rules,
 OpenMP and MPI remain future development work.
+
+## Implemented geographical input architecture
+
+Validated on 2026-12-24.
+
+The optional wildfire_geo library contains
+GeoRaster and GeoInitialization components.
+
+GeoRaster performs GDAL raster loading
+and geographical alignment validation.
+
+GeoInitialization converts fuel and domain
+values into FireState initialization.
+
+wildfire_geo depends on wildfire_core.
+
+wildfire_core remains independent of GDAL.
+
+The wildfire_geo_init executable validates
+full geographical initialization.
+
+The existing wildfire_sim executable remains
+the synthetic reference implementation.
+
+See [Geographical Integration](GEOGRAPHICAL_INTEGRATION.md).

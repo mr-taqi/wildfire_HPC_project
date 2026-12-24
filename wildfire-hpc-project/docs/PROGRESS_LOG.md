@@ -857,3 +857,93 @@ the sequential C++ simulation.
 
 Preserve the existing grid contract and
 verified arrival-time behaviour.
+
+---
+
+## 2026-12-24 - Geographical Input Integration
+
+### Objective
+
+Connect validated Nainital fuel and domain
+rasters to the C++ simulation engine.
+
+### Work completed
+
+- Verified GDAL C++ compilation and linking.
+- Implemented optional GDAL build support.
+- Implemented reusable Byte raster loading.
+- Implemented raster metadata storage.
+- Implemented spatial alignment validation.
+- Implemented fuel and domain classification.
+- Integrated geographical inputs with FireState.
+- Implemented standalone geographical validation.
+- Added 28 geographical correctness cases.
+- Initialized the complete Nainital grid.
+- Verified all four build configurations.
+- Documented Experiment 002.
+
+### Technical decisions
+
+- Keep wildfire_core independent of GDAL.
+- Keep geographical support optional.
+- Use contiguous row-major raster storage.
+- Compare CRS semantically.
+- Compare affine coefficients exactly.
+- Preserve distinct NoData conventions.
+- Apply domain exclusion before fuel classification.
+- Preserve the original synthetic reference.
+- Initialize geographical states without ignition.
+
+### Validation results
+
+- Distinct correctness cases: 71/71.
+- All four regression configurations: passed.
+- Total suite executions: 26/26.
+- Documented case executions: 228/228.
+- Full-grid cells: 9288592.
+- Unburned: 4703126.
+- Non-burnable: 72846.
+- Excluded: 4512620.
+- Valid domain: 4775972.
+- Domain coverage: 51.4176 percent.
+- All ten fuel-class counts: matched.
+- Full-grid comparisons per configuration: 27865776.
+- Combined full-grid comparisons: 55731552.
+- Observed full-grid mismatches: zero.
+- Geographical Debug and Release outputs: identical.
+- Synthetic outputs across all configurations: identical.
+- Previous synthetic reference checksum: preserved.
+
+### Generated implementation files
+
+- include/GeoRaster.hpp
+- include/GeoInitialization.hpp
+- src/GeoRaster.cpp
+- src/GeoInitialization.cpp
+- src/geo_init_main.cpp
+- tests/test_geo_raster.cpp
+
+### Generated documentation
+
+- docs/GEOGRAPHICAL_INTEGRATION.md
+- docs/EXPERIMENT_002.md
+
+### Validation status
+
+PASSED ON MACOS
+
+### Remaining limitations
+
+- Historical ignition mapping remains pending.
+- Terrain loading remains pending.
+- Environmental spread rules remain pending.
+- Physical timestep calibration remains pending.
+- PARAM compatibility remains unverified.
+- HPC performance remains unmeasured.
+- Historical predictive accuracy remains unverified.
+
+### Next development checkpoint
+
+Inspect historical FIRMS observations and
+implement geographical coordinate mapping
+and eligible ignition initialization.

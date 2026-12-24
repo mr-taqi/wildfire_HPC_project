@@ -67,6 +67,48 @@ target_link_libraries(wildfire_sim PRIVATE
 enable_project_warnings(wildfire_sim)
 
 # --------------------------------------------------
+# Optional geographical input library
+# --------------------------------------------------
+
+option(
+    WILDFIRE_ENABLE_GDAL
+    "Build GDAL-based geographical input support"
+    OFF
+)
+
+if(WILDFIRE_ENABLE_GDAL)
+
+    find_package(GDAL REQUIRED)
+
+    add_library(wildfire_geo STATIC
+        src/GeoRaster.cpp
+        src/GeoInitialization.cpp
+    )
+
+    target_include_directories(wildfire_geo PUBLIC
+        ${PROJECT_SOURCE_DIR}/include
+    )
+
+    target_link_libraries(wildfire_geo
+        PUBLIC wildfire_core
+        PRIVATE GDAL::GDAL
+    )
+
+    enable_project_warnings(wildfire_geo)
+
+    add_executable(wildfire_geo_init
+        src/geo_init_main.cpp
+    )
+
+    target_link_libraries(wildfire_geo_init PRIVATE
+        wildfire_geo
+    )
+
+    enable_project_warnings(wildfire_geo_init)
+
+endif()
+
+# --------------------------------------------------
 # Correctness testing
 # --------------------------------------------------
 
@@ -110,5 +152,35 @@ if(BUILD_TESTING)
     add_wildfire_test(test_sequential_runner)
     add_wildfire_test(test_simulation_correctness)
     add_wildfire_test(test_arrival_time)
+
+    if(WILDFIRE_ENABLE_GDAL)
+
+        add_executable(test_geo_raster
+            tests/test_geo_raster.cpp
+        )
+
+        target_link_libraries(test_geo_raster PRIVATE
+            wildfire_geo
+            GDAL::GDAL
+        )
+
+        enable_project_warnings(test_geo_raster)
+
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(
+                test_geo_raster PRIVATE -UNDEBUG
+            )
+        elseif(MSVC)
+            target_compile_options(
+                test_geo_raster PRIVATE /UNDEBUG
+            )
+        endif()
+
+        add_test(
+            NAME test_geo_raster
+            COMMAND test_geo_raster
+        )
+
+    endif()
 
 endif()

@@ -2,7 +2,7 @@
 
 A research prototype that combines geospatial and environmental data with a parallel wildfire-spread simulator to estimate potential fire progression and identify exposed settlements, roads, and critical assets.
 
-> **Status:** Sequential baseline and arrival-time tracking validated
+> **Status:** Sequential baseline, arrival tracking and full geographical initialization validated
 > **Study area (provisional lock):** Nainital district, Uttarakhand, India  
 > **Project start:** 11 December 2026
 
@@ -79,7 +79,8 @@ Run these commands from the project root.
 
 - wildfire_core: reusable static simulation library.
 - wildfire_sim: standalone sequential executable.
-- Six CTest suites covering 43 correctness cases.
+- Six core CTest suites covering 43 correctness cases.
+- Optional geographical suite containing 28 additional cases.
 
 Runtime assertions remain enabled in Release tests.
 
@@ -105,6 +106,31 @@ not physical fire-arrival estimates.
 
 See [Arrival-Time Tracking](docs/ARRIVAL_TIME_TRACKING.md)
 for implementation details and validation results.
+
+## Geographical initialization
+
+Optional geographical input support requires GDAL.
+
+    cmake -S . -B build/geo-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DWILDFIRE_ENABLE_GDAL=ON
+
+    cmake --build build/geo-release --parallel 4
+
+    ./build/geo-release/wildfire_geo_init \
+        data/processed/fuel/nainital_fuel_classes_aligned_utm44n.tif \
+        data/processed/simulation/nainital_simulation_domain_mask.tif
+
+    (cd build/geo-release && ctest --output-on-failure)
+
+The full Nainital grid contains 9288592 cells.
+
+Geographical initialization passed in Debug
+and Release with zero observed state-buffer
+or arrival-record mismatches.
+
+GDAL remains disabled by default.
+
+See [Geographical Integration](docs/GEOGRAPHICAL_INTEGRATION.md)
+and [Experiment 002](docs/EXPERIMENT_002.md).
 
 ## Reproducibility and limitations
 

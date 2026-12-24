@@ -149,3 +149,20 @@ model validation.
 The domain rule is a preprocessing design decision
 subject to mentor review.
 
+## 12. C++ integration validation - 2026-12-24
+
+Full Nainital geographical initialization
+passed in Debug and Release.
+
+All grid dimensions, domain counts and ten
+fuel-class counts match this contract.
+
+Each configuration performed 27865776
+state-buffer and arrival-record comparisons.
+
+Observed mismatches: zero.
+
+Terrain rasters are not yet loaded into
+the C++ environmental model.
+
+See [Experiment 002](EXPERIMENT_002.md).

@@ -134,3 +134,24 @@ These limitations will be addressed through subsequent environmental data integr
 6. Compare sequential and OpenMP execution.
 
 **Conclusion:** The initial land-cover-to-fuel classification pipeline is operational. Its geographic output and statistics have been validated. The projected metric raster remains to be validated before simulation integration.
+
+## 11. Subsequent geographical integration - 2026-12-24
+
+The aligned projected fuel raster has since
+been validated and integrated into the C++
+geographical initialization component.
+
+All ten fuel-class counts match the
+simulation grid contract.
+
+Included fuel codes 6 and 7 are non-burnable.
+
+Other recognized included fuel categories
+are initialized as Unburned.
+
+Excluded domain cells take precedence.
+
+Fuel coefficients remain provisional and
+are not yet used by the spread algorithm.
+
+See [Geographical Integration](GEOGRAPHICAL_INTEGRATION.md).

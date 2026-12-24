@@ -113,3 +113,46 @@ See [Arrival-Time Tracking](../docs/ARRIVAL_TIME_TRACKING.md).
 - Sequential and OpenMP equivalence.
 - Sequential and MPI equivalence.
 - Historical wildfire validation.
+
+## Geographical validation checkpoint - 2026-12-24
+
+The original six core test suites contain
+43 documented correctness cases.
+
+The optional test_geo_raster.cpp executable
+adds 28 geographical cases.
+
+| Geographical test category | Cases |
+| --- | ---: |
+| Raster loading and access | 11 |
+| Raster alignment | 9 |
+| State initialization | 8 |
+| Total | 28 |
+
+Total distinct documented cases with GDAL: 71.
+
+| Configuration | Suites passed | Cases passed |
+| --- | --- | --- |
+| Core Debug | 6/6 | 43/43 |
+| Core Release | 6/6 | 43/43 |
+| Geographical Debug | 7/7 | 71/71 |
+| Geographical Release | 7/7 | 71/71 |
+
+GDAL-enabled configuration:
+
+    cmake -S . -B build/geo-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DWILDFIRE_ENABLE_GDAL=ON
+
+    cmake --build build/geo-debug --parallel 4
+
+    (cd build/geo-debug && ctest --output-on-failure)
+
+Geographical initialization output is
+identical between Debug and Release.
+
+The original synthetic output is identical
+across all four configurations.
+
+The missing-file GDAL error message during
+negative testing is expected.
+
+See [Experiment 002](../docs/EXPERIMENT_002.md).
