@@ -2,7 +2,7 @@
 
 A research prototype that combines geospatial and environmental data with a parallel wildfire-spread simulator to estimate potential fire progression and identify exposed settlements, roads, and critical assets.
 
-> **Status:** Sequential baseline validated; CMake build system operational
+> **Status:** Sequential baseline and arrival-time tracking validated
 > **Study area (provisional lock):** Nainital district, Uttarakhand, India  
 > **Project start:** 11 December 2026
 
@@ -79,7 +79,7 @@ Run these commands from the project root.
 
 - wildfire_core: reusable static simulation library.
 - wildfire_sim: standalone sequential executable.
-- Five CTest suites covering 30 correctness cases.
+- Six CTest suites covering 43 correctness cases.
 
 Runtime assertions remain enabled in Release tests.
 
@@ -89,6 +89,22 @@ Both configurations have been validated on Apple Silicon
 macOS using Apple Clang 21.0.0 and CMake 4.5.2.
 
 PARAM compatibility remains unverified.
+
+## Current simulation capabilities
+
+- Deterministic four-neighbour propagation.
+- Synchronous double-buffered state updates.
+- Multiple initial ignition sources.
+- Non-burnable and excluded cell handling.
+- Persistent first ignition timestep records.
+- Standalone arrival-time matrix and summary.
+- Validated Debug and Release output equivalence.
+
+Arrival values represent computational timesteps,
+not physical fire-arrival estimates.
+
+See [Arrival-Time Tracking](docs/ARRIVAL_TIME_TRACKING.md)
+for implementation details and validation results.
 
 ## Reproducibility and limitations
 

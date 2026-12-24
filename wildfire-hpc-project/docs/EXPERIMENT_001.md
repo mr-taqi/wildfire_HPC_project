@@ -149,3 +149,45 @@ The initial sequential deterministic wildfire
 propagation baseline passed the controlled
 synthetic experiment and complete spatial
 state validation.
+
+
+## 11. Arrival-time tracking validation - 2026-12-24
+
+Status: PASSED IN DEBUG AND RELEASE
+
+Section 6 preserves the original reference
+matrix established on 2026-12-18.
+
+A dedicated arrival-time tracking module has
+since been implemented within FireState.
+
+The actual standalone arrival matrix matches
+all 81 entries of the original reference.
+
+The extended experiment now verifies both
+cell state and stored arrival at every snapshot.
+
+| Validation | Result |
+| --- | ---: |
+| Snapshots | 13 |
+| Cell-state comparisons | 1053 |
+| Arrival-record comparisons | 1053 |
+| Final matrix matches | 81/81 |
+| Reached cells | 72 |
+| Unreached cells | 0 |
+| Non-burnable cells | 5 |
+| Excluded cells | 4 |
+| Unknown prior arrivals | 0 |
+| Latest arrival timestep | 12 |
+
+The cell at row 4, column 5 records its
+first arrival at timestep 9.
+
+Debug and Release simulation outputs are
+byte-for-byte identical.
+
+The results establish computational arrival
+correctness for this synthetic experiment,
+not physical predictive accuracy.
+
+See [Arrival-Time Tracking](ARRIVAL_TIME_TRACKING.md).

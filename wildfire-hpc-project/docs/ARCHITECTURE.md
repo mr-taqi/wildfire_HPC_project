@@ -34,10 +34,38 @@ Outputs (results/)
 
 - `Grid`: dimensions, georeferencing, cell values, and nodata handling.
 - `Environment`: fuel proxy, elevation-derived terrain factors, and time-varying wind.
-- `FireState`: current/next state buffers and timestep bookkeeping.
+- `FireState`: current/next state buffers, persistent arrival records, and timestep bookkeeping.
 - `SpreadModel`: deterministic transition rules and later probabilistic extension.
 - `SequentialRunner`: reference execution.
 - `OpenMPRunner`: shared-memory parallel execution.
 - `MPIRunner`: distributed domain decomposition and halo exchange.
 - `Metrics`: runtime, speedup, efficiency, and correctness comparisons.
 - `OutputWriter`: machine-readable results and geospatial outputs.
+
+
+## Implemented arrival-time architecture
+
+Validated on 2026-12-24.
+
+FireState owns:
+
+- Two one-byte-per-cell state buffers.
+- One four-byte-per-cell arrival array.
+- Current buffer index and timestep counter.
+
+Arrival records are committed after next-state
+calculations and before switching buffer roles.
+
+The arrival array is persistent and is not
+double-buffered.
+
+The complete advance operation is O(N).
+Buffer role switching remains O(1).
+
+The standalone executable displays the final
+arrival matrix and category counts.
+
+See [Arrival-Time Tracking](ARRIVAL_TIME_TRACKING.md).
+
+Geospatial outputs, environmental spread rules,
+OpenMP and MPI remain future development work.

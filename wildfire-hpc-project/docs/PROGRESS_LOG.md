@@ -726,3 +726,134 @@ geographical inputs.
 
 Physical predictive accuracy and HPC
 performance remain unverified.
+
+---
+
+## 2026-12-24 - Arrival-Time Tracking
+
+### Objective
+
+Implement and validate persistent first
+ignition timestep records while preserving
+the sequential propagation baseline.
+
+### Work completed
+
+- Introduced signed 32-bit ArrivalTime.
+- Implemented arrival sentinel values.
+- Added contiguous persistent arrival storage.
+- Implemented arrival initialization.
+- Added checked read-only arrival access.
+- Implemented committed arrival recording.
+- Preserved first ignition records.
+- Added timestep overflow protection.
+- Implemented standalone arrival matrix output.
+- Added 13 arrival-time correctness tests.
+- Extended complete experiment validation.
+- Extended traversal independence validation.
+- Verified Debug and Release equivalence.
+- Updated technical documentation.
+
+### Technical decisions
+
+- Store one arrival record per simulation cell.
+- Preserve synchronous double buffering.
+- Record ignition only during advancement.
+- Preserve the earliest committed ignition.
+- Keep arrival storage separate from state buffers.
+- Represent unknown prior arrivals explicitly.
+- Preserve the existing four-neighbour rules.
+- Print the arrival matrix after simulation.
+- Retain computational timestep semantics.
+
+### Validation results
+
+- Debug build: successful.
+- Release build: successful.
+- Debug suites: 6/6 passed.
+- Release suites: 6/6 passed.
+- Correctness cases: 43/43 per configuration.
+- Arrival-time cases: 13/13 per configuration.
+- Experiment state comparisons: 1053 passed.
+- Experiment arrival comparisons: 1053 passed.
+- Traversal state comparisons: 1188 passed.
+- Traversal arrival comparisons: 1188 passed.
+- Final arrival matrix: 81/81 matches.
+- Compiler warnings reported: 0.
+- Release optimization: verified.
+- Release test assertions: verified.
+- Debug and Release outputs: identical.
+- SHA-256 output checksums: identical.
+- Tracked-file whitespace check: passed.
+- New test file whitespace check: passed.
+
+Spatial comparison counts apply to each
+validated build configuration.
+
+### Experiment 001 arrival summary
+
+- Reached cells: 72.
+- Unreached cells: 0.
+- Non-burnable cells: 5.
+- Excluded cells: 4.
+- Unknown prior arrivals: 0.
+- Latest arrival timestep: 12.
+- Total classified cells: 81.
+
+### Memory considerations
+
+The full Nainital reference grid contains
+9288592 cells.
+
+Estimated cell-storage payload:
+
+- Double-buffered states: 17.72 MiB.
+- Arrival array: 35.43 MiB.
+- Combined: 53.15 MiB.
+
+These estimates exclude environmental inputs
+and other simulation overhead.
+
+Arrival recording adds an O(N) traversal
+to each timestep advancement.
+
+### Generated files
+
+- tests/test_arrival_time.cpp
+- docs/ARRIVAL_TIME_TRACKING.md
+
+### Updated files
+
+- CMakeLists.txt
+- include/FireState.hpp
+- src/FireState.cpp
+- src/main.cpp
+- tests/test_simulation_correctness.cpp
+- README.md
+- tests/README.md
+- docs/ARCHITECTURE.md
+- docs/CPP_SIMULATION_FOUNDATION.md
+- docs/EXPERIMENT_001.md
+- docs/PROGRESS_LOG.md
+
+### Validation status
+
+PASSED ON MACOS
+
+### Remaining limitations
+
+- Physical timestep calibration is pending.
+- Overflow-boundary testing is pending.
+- Arrival-recording overhead is unmeasured.
+- PARAM compatibility is unverified.
+- Parallel correctness is unverified.
+- Historical predictive accuracy is unverified.
+
+### Next development checkpoint
+
+Inspect the validated Nainital geographical
+inputs and establish their integration with
+the sequential C++ simulation.
+
+Preserve the existing grid contract and
+verified arrival-time behaviour.

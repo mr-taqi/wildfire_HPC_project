@@ -119,10 +119,23 @@ void test_traversal_independence() {
             forward.current(),
             reverse.current()
         );
+
+        for (std::size_t row = 0;
+             row < forward.current().rows(); ++row) {
+
+            for (std::size_t col = 0;
+                 col < forward.current().cols(); ++col) {
+
+                assert(
+                    forward.arrivalAt(row, col) ==
+                    reverse.arrivalAt(row, col)
+                );
+            }
+        }
     }
 
     std::cout
-        << "[PASS] Traversal-order independence\n";
+        << "[PASS] State and arrival traversal-order independence\n";
 }
 
 void test_multiple_ignitions() {
@@ -259,6 +272,20 @@ void test_complete_experiment() {
                     fire.current().at(row, col) ==
                     expected
                 );
+
+                const wildfire::ArrivalTime expected_arrival =
+                    value == -1
+                    ? FireState::Excluded
+                    : value == -2
+                    ? FireState::NonBurnable
+                    : value <= step
+                    ? value
+                    : FireState::Unreached;
+
+                assert(
+                    fire.arrivalAt(row, col) ==
+                    expected_arrival
+                );
             }
         }
 
@@ -268,7 +295,7 @@ void test_complete_experiment() {
     }
 
     std::cout
-        << "[PASS] Complete experiment state validation\n";
+        << "[PASS] Complete experiment state and arrival validation\n";
 }
 
 int main() {

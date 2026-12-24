@@ -222,3 +222,42 @@ SpreadModel using synchronous double buffering.
 Verify propagation patterns, boundary handling,
 non-burnable barriers, excluded cells and the
 absence of within-timestep cascading ignition.
+
+
+## 13. Subsequent development - 2026-12-24
+
+Sections 1 through 12 describe the original
+foundation milestone on 2026-12-17.
+
+The project has subsequently implemented:
+
+- Deterministic four-neighbour propagation.
+- SequentialRunner and standalone simulation.
+- Permanent CMake and CTest configuration.
+- Persistent arrival-time tracking.
+
+CMake 4.5.2 is now installed on the macOS
+development machine.
+
+FireState now owns a single persistent
+four-byte-per-cell arrival array in addition
+to its two state buffers.
+
+For the Nainital reference grid:
+
+- Double-buffered state payload: 17.72 MiB.
+- Arrival array payload: 35.43 MiB.
+- Combined payload: approximately 53.15 MiB.
+
+The buffer role switch remains O(1), but the
+complete advance operation is now O(N)
+because arrival recording requires a scan.
+
+There are now six CTest suites containing
+43 documented correctness cases.
+
+All passed in Debug and Release on macOS.
+
+See [Arrival-Time Tracking](ARRIVAL_TIME_TRACKING.md)
+and [project README](../README.md) for the
+current implementation and build workflow.

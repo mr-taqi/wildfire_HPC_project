@@ -12,7 +12,8 @@ before parallel optimization.
 | test_spread_model.cpp | 8 |
 | test_sequential_runner.cpp | 4 |
 | test_simulation_correctness.cpp | 4 |
-| Total | 30 |
+| test_arrival_time.cpp | 13 |
+| Total | 43 |
 
 ## Running all tests
 
@@ -30,8 +31,8 @@ Run these commands from the project root.
     cmake --build build/release --parallel 4
     (cd build/release && ctest --output-on-failure)
 
-CTest registers five executables containing
-30 documented correctness test cases.
+CTest registers six executables containing
+43 documented correctness test cases.
 
 All test executables link against wildfire_core.
 
@@ -56,7 +57,7 @@ expected to produce identical textual output.
 
 ## Latest verified results
 
-Date: 2026-12-21
+Date: 2026-12-24
 
 Environment:
 
@@ -72,13 +73,14 @@ Environment:
 | SpreadModel | Passed | Passed |
 | SequentialRunner | Passed | Passed |
 | Simulation correctness | Passed | Passed |
+| Arrival time | Passed | Passed |
 
-- Debug: 5/5 suites passed.
-- Release: 5/5 suites passed.
-- All 30 documented correctness cases passed
+- Debug: 6/6 suites passed.
+- Release: 6/6 suites passed.
+- All 43 documented correctness cases passed
   in both configurations.
 - Release assertion flags verified for all
-  five test executables.
+  six test executables.
 - Standalone synthetic simulation successful.
 - Debug and Release outputs identical.
 - Generated build artifacts excluded from Git.
@@ -89,9 +91,23 @@ for the tested scenarios.
 Physical predictive accuracy, HPC performance,
 and PARAM portability remain unverified.
 
+## Arrival-time spatial validation
+
+Both build configurations passed:
+
+- Experiment state comparisons: 1053.
+- Experiment arrival comparisons: 1053.
+- Traversal state comparisons: 1188.
+- Traversal arrival comparisons: 1188.
+
+Complete standalone simulation outputs,
+including arrival matrices, are identical.
+
+See [Arrival-Time Tracking](../docs/ARRIVAL_TIME_TRACKING.md).
+
 ## Future validation
 
-- Arrival-time tracking correctness.
+- Arrival timestep overflow-boundary testing.
 - Environmental input validation.
 - Wind-dependent diagonal propagation.
 - Sequential and OpenMP equivalence.

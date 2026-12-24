@@ -109,5 +109,6 @@ if(BUILD_TESTING)
     add_wildfire_test(test_spread_model)
     add_wildfire_test(test_sequential_runner)
     add_wildfire_test(test_simulation_correctness)
+    add_wildfire_test(test_arrival_time)
 
 endif()
