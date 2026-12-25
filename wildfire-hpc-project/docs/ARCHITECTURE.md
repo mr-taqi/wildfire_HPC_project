@@ -94,3 +94,27 @@ The existing wildfire_sim executable remains
 the synthetic reference implementation.
 
 See [Geographical Integration](GEOGRAPHICAL_INTEGRATION.md).
+
+## Historical fire initialization - Experiment 003
+
+NASA FIRMS archives
+    -> Python observation mapping
+    -> confidence, domain and fuel filtering
+    -> historical initialization window
+    -> unique row/column ignition CSV
+    -> C++ HistoricalIgnition module
+    -> geographical FireState initialization
+    -> existing SequentialRunner
+    -> persistent arrival-time records
+
+The historical ignition module belongs to wildfire_core
+and does not require GDAL.
+
+The geographical executable wildfire_historical_sim
+combines GDAL-based raster input with the core
+historical ignition and sequential simulation modules.
+
+Independent multi-source BFS validates first arrival
+timesteps and persistent-burning cell states.
+
+The existing SpreadModel physics remains unchanged.

@@ -29,3 +29,31 @@
 - Treat FIRMS detections as sampled observations with overpass and detection limitations, not exact fire-front truth.
 - Perform sensitivity tests for wind, fuel mapping, cell size, and spread coefficients.
 - Arrival time and exposure outputs are conditional scenario estimates. Document uncertainty and avoid presenting them as official warnings.
+
+## Historical initialization methodology - Experiment 003
+
+Use GDAL and explicit traditional GIS axis ordering
+to transform FIRMS longitude and latitude into UTM
+zone 44N coordinates.
+
+Use the inverse raster affine transformation and
+flooring to determine zero-based row and column.
+
+Retain nominal and high-confidence presumed vegetation
+fire observations within the valid simulation domain
+and burnable fuel classes.
+
+Use an inclusive start and exclusive end timestamp.
+Consolidate detections mapped to identical cells.
+
+Experiment 003 uses the 26 April 2024 07:00-09:00 UTC
+observation window and initializes 157 unique cells.
+
+Later observations are excluded from initialization.
+
+The current deterministic model retains all burning
+cells in the Burning state. BFS arrival distances
+provide an independent correctness reference.
+
+No physical timestep duration or real-world fire
+arrival prediction is established by this experiment.

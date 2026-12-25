@@ -947,3 +947,32 @@ PASSED ON MACOS
 Inspect historical FIRMS observations and
 implement geographical coordinate mapping
 and eligible ignition initialization.
+
+
+## 25 December 2026 — Historical Fire Integration Completed
+
+**Experiment 003: Historical geographical propagation**
+
+- Acquired three NASA FIRMS VIIRS Collection 2 historical datasets.
+- Inspected 10,803 active-fire observations covering 20 April–5 May 2024.
+- Implemented WGS84-to-UTM coordinate transformation and inverse affine raster mapping.
+- Identified 4,949 valid domain observations and 4,937 burnable candidate observations.
+- Selected 157 unique initial burning cells from the 26 April 2024, 07:00–09:00 UTC observation window.
+- Implemented strict C++ ignition CSV loading and all-or-nothing initialization.
+- Integrated historical initialization with the existing sequential C++ simulation.
+- Corrected an initial validation assumption to preserve the established persistent-burning model.
+- Successfully executed ten simulation timesteps over 9,288,592 geographical cells.
+- Final reached cells: 26,200.
+- Newly reached cells: 26,043.
+- All four build configurations passed, with 30/30 CTest suite executions successful.
+- Independent BFS validation completed with zero mismatches.
+- Combined full-grid state, buffer and arrival comparisons: 167,194,656.
+- Sequential Debug propagation runtime: 4.1936 seconds.
+- Sequential Release propagation runtime: 0.738473 seconds.
+- Original simulation engine preserved.
+
+**Status:** Historical fire integration and engineering correctness validation completed.
+
+**Next milestone:** Georeferenced fire-state and arrival-time output, followed by geographical visualization and environmental fire-spread modelling.
+
+**Limitations:** Physical timestep duration, predictive accuracy, weather-dependent spread and operational warning capability remain uncalibrated or unimplemented.

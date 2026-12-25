@@ -202,3 +202,42 @@ Data acquisition and processing status must be updated as each dataset is verifi
 
 
 **Conclusion:** The Nainital district boundary, ESA WorldCover-derived fuel classification and SRTM terrain datasets have been acquired and processed for the study region. The DEM, slope, aspect and aligned fuel rasters now share a common projected grid. Historical fire observations, weather inputs and exposure datasets remain pending. Further data validation and model calibration are required before simulation results can be interpreted.
+
+## Historical NASA FIRMS acquisition - 24 December 2026
+
+Status: Acquired, inspected, mapped and integrated.
+
+- Source: https://firms.modaps.eosdis.nasa.gov/download/
+- Products: VIIRS NOAA-20, NOAA-21 and S-NPP.
+- Collection: 2.
+- Date range: 20 April to 5 May 2024.
+- Bounds: 78.80,28.90,80.05,29.70.
+- Coordinate order: longitude, latitude.
+- Nominal observation resolution: 375 m.
+- Source coordinate reference system: EPSG:4326.
+- Simulation coordinate reference system: EPSG:32644.
+- Observations: 10803.
+- Domain candidates: 4949.
+- Burnable candidates: 4937.
+- Experiment 003 initial burning cells: 157.
+
+Raw archives remain preserved under data/raw/firms/.
+Generated observation and ignition files remain under
+data/processed/firms/.
+
+Raw archive checksums are recorded below.
+
+NASA FIRMS observations must be attributed to NASA
+FIRMS and the associated VIIRS data providers.
+
+- `DL_FIRE_J1V-C2_868162.zip`
+  - Size: 65308 bytes
+  - SHA256: `5e04c8585433896567957a3f2d99723d2f98406b72c4987a9fde29bef0ecce29`
+
+- `DL_FIRE_J2V-C2_868163.zip`
+  - Size: 61137 bytes
+  - SHA256: `3d5ebf788cfed75b498f285f185441ae45be49d7ca491a04479d00e05865f42e`
+
+- `DL_FIRE_SV-C2_868164.zip`
+  - Size: 61587 bytes
+  - SHA256: `ee091bcd881e91cccb29bda92b0bce849eb32a5a7a58797e4b6b52ebfc775336`

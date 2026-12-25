@@ -184,3 +184,33 @@ if(BUILD_TESTING)
     endif()
 
 endif()
+
+
+# --------------------------------------------------
+# Historical ignition integration
+# --------------------------------------------------
+
+target_sources(wildfire_core PRIVATE
+    src/HistoricalIgnition.cpp
+)
+
+if(BUILD_TESTING)
+    add_wildfire_test(test_historical_ignition)
+endif()
+
+if(WILDFIRE_ENABLE_GDAL)
+
+    add_executable(wildfire_historical_sim
+        src/historical_sim_main.cpp
+    )
+
+    target_link_libraries(
+        wildfire_historical_sim PRIVATE
+        wildfire_geo
+    )
+
+    enable_project_warnings(
+        wildfire_historical_sim
+    )
+
+endif()
