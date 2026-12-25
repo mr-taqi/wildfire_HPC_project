@@ -57,3 +57,32 @@ provide an independent correctness reference.
 
 No physical timestep duration or real-world fire
 arrival prediction is established by this experiment.
+
+## Geographical output methodology - Experiment 004
+
+Export cell states as unsigned Byte and arrival
+records as signed Int32 GeoTIFF rasters.
+
+Preserve the input raster affine transform and CRS.
+
+Preserve all explicit simulation state codes and
+arrival sentinels without assigning NoData.
+
+Use lossless LZW compression and tiled raster storage.
+
+Reopen every output and compare its complete pixel
+array against the original in-memory simulation.
+
+Independently validate geographical outputs using
+Python, GDAL and NumPy.
+
+Reconstruct cumulative propagation at timestep t
+using cells whose arrival records satisfy:
+
+0 <= arrival <= t
+
+Generate scientific figures with terrain hillshade,
+discrete arrival colours, scale bars and coordinates.
+
+Terrain visualization does not modify propagation
+physics or establish physical spread rates.

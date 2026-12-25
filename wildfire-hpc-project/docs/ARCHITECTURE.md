@@ -118,3 +118,28 @@ Independent multi-source BFS validates first arrival
 timesteps and persistent-burning cell states.
 
 The existing SpreadModel physics remains unchanged.
+
+## Geographical output - Experiment 004
+
+Validated FireState
+    -> reusable GeoOutput module
+    -> GDAL GeoTIFF export
+    -> exact metadata and pixel read-back verification
+    -> Python geographical visualization
+
+The exporter belongs to wildfire_geo and preserves
+the GDAL-independent wildfire_core library.
+
+The historical simulation executable accepts an
+optional output directory.
+
+Three output rasters are generated:
+
+- fire_state.tif
+- arrival_time.tif
+- initial_ignitions.tif
+
+Raster output is excluded from propagation timing.
+
+The visualization script reconstructs cumulative
+fire progression from persistent arrival records.

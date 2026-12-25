@@ -1,0 +1,31 @@
+{
+  "experiment": "004",
+  "crs": "EPSG:32644",
+  "grid_rows": 2456,
+  "grid_cols": 3782,
+  "initial_ignitions": 157,
+  "final_reached_cells": 26200,
+  "simulation_timesteps": 10,
+  "physical_timestep_minutes": null,
+  "modelled_reached_area_km2": 21.79515736462383,
+  "local_zoom_center": {
+    "row": 992,
+    "col": 2775
+  },
+  "input_rasters_sha256": {
+    "arrival_time": "4c24d026b80881d71d5ea5b90515f00b10e72d05bedca70440972c231af6df03",
+    "fire_state": "44d433f99efc14fb44b23677ac035f0906924ef21ad1adc6e813d8cc8c40283c",
+    "initial_ignitions": "29ebf8909b61d213b499153b492337d259efe7adc00277f85d204de8884f7aa8",
+    "domain": "50bbe577bcc56c5f74c790444000827fe708b15a04f7b19446d990c3ce8554da",
+    "elevation": "ff5218f6ff243a8974fd4f69b29f9700d8fe6f6b65992171c59215cb2e5eabca"
+  },
+  "generated_files_sha256": {
+    "01_historical_ignitions.png": "b4003d09354f9304d4146be3e932f891833889b36618cd0254a3ce5b1fb8106b",
+    "02_final_fire_state.png": "d1feb07dd89309fcacb66ce4cfdaf2099c79cd4143e4c6a96276bda00ef6aa31",
+    "03_fire_arrival_time.png": "d17c1f82a019cc8ba450079b9c0a051dce89a43f4ac0a23fe30de52297aac7df",
+    "04_geographical_progression.png": "055ab5f3dbfe4cf72c8085e510d6128b7286edcaffc053364c18e5e0e54d6872",
+    "05_propagation_growth.png": "b8aa15c11685f594d89d24e28d85c91722f53c762e78784c7d6ad59d632eaed6",
+    "06_local_fire_propagation.png": "3ca446555a5bcedc14e2ca86f0e5139eae7f67b8487ddb0c5e6ac82015e71be1",
+    "propagation_statistics.csv": "2f78d25ca0a0c1436ba1b6d222bef4053d2c2771fa8c007da90954cfd9210e26"
+  }
+}

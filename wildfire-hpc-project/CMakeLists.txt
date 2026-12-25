@@ -214,3 +214,46 @@ if(WILDFIRE_ENABLE_GDAL)
     )
 
 endif()
+
+
+# --------------------------------------------------
+# Geographical output integration
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_GDAL)
+
+    target_sources(wildfire_geo PRIVATE
+        src/GeoOutput.cpp
+    )
+
+    if(BUILD_TESTING)
+
+        add_executable(test_geo_output
+            tests/test_geo_output.cpp
+        )
+
+        target_link_libraries(test_geo_output PRIVATE
+            wildfire_geo
+            GDAL::GDAL
+        )
+
+        enable_project_warnings(test_geo_output)
+
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(
+                test_geo_output PRIVATE -UNDEBUG
+            )
+        elseif(MSVC)
+            target_compile_options(
+                test_geo_output PRIVATE /UNDEBUG
+            )
+        endif()
+
+        add_test(
+            NAME test_geo_output
+            COMMAND test_geo_output
+        )
+
+    endif()
+
+endif()

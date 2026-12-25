@@ -35,3 +35,6 @@ __pycache__/
 
 # Python virtual environments
 .venv/
+
+# Generated geographical simulation outputs
+/results/geospatial/

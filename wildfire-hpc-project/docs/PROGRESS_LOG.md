@@ -976,3 +976,29 @@ and eligible ignition initialization.
 **Next milestone:** Georeferenced fire-state and arrival-time output, followed by geographical visualization and environmental fire-spread modelling.
 
 **Limitations:** Physical timestep duration, predictive accuracy, weather-dependent spread and operational warning capability remain uncalibrated or unimplemented.
+
+## 26 December 2026 - Experiment 004 completed
+
+- Implemented reusable C++ geographical output module.
+- Preserved exact geographical metadata.
+- Exported three validated GeoTIFF datasets.
+- Completed 27,865,776 raster pixel comparisons.
+- Observed zero raster mismatches.
+- Passed all four build configurations.
+- Passed 32/32 CTest suite executions.
+- Independently validated all geographical outputs.
+- Preserved 157 historical initial burning cells.
+- Verified 26,200 reached cells after ten timesteps.
+- Modelled reached-cell area: 21.795157 km2.
+- Recorded complete arrival histogram.
+- Generated six scientific figures at 300 DPI.
+- Improved local progression maps and colourbar layout.
+- Verified generated-file checksums.
+- Preserved the original simulation engine.
+
+Status: Geographical output and visualization complete.
+
+Next: Historical ERA5 weather acquisition and
+environmental fire-spread modelling.
+
+Physical timestep duration remains uncalibrated.

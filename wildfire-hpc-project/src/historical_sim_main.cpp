@@ -1,4 +1,5 @@
 #include "GeoInitialization.hpp"
+#include "GeoOutput.hpp"
 #include "GeoRaster.hpp"
 #include "HistoricalIgnition.hpp"
 #include "SequentialRunner.hpp"
@@ -342,12 +343,12 @@ int main(int argc, char* argv[]) {
 
     using namespace wildfire;
 
-    if (argc != 5) {
+    if (argc != 5 && argc != 6) {
 
         std::cerr
             << "Usage: wildfire_historical_sim "
             << "<fuel_raster> <domain_mask> "
-            << "<ignitions_csv> <steps>\n";
+            << "<ignitions_csv> <steps> [output_directory]\n";
 
         return 1;
     }
@@ -447,6 +448,17 @@ int main(int argc, char* argv[]) {
         validateAgainstReference(
             fire, reference, false
         );
+
+        if (argc == 6) {
+            std::cout
+                << "\n========== GEO OUTPUT ==========\n";
+
+            writeSimulationOutputs(
+                fire,
+                fuel.metadata,
+                argv[5]
+            );
+        }
 
         std::cout
             << "\n========== EXECUTION SUMMARY ==========\n"

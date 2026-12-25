@@ -21,3 +21,19 @@
 | Preserve persistent burning | Maintain compatibility with the original verified spread model. |
 | Independent multi-source BFS | Verify arrival records and state correctness. |
 | Separate historical executable | Preserve the original geographical regression executable. |
+
+## Geographical output decisions - 26 December 2026
+
+| Decision | Rationale |
+|---|---|
+| GeoTIFF output | Preserve georeferencing and support GIS tools. |
+| Separate state, arrival and ignition layers | Keep output semantics independently interpretable. |
+| No output NoData value | Preserve explicit simulation state and sentinel codes. |
+| Lossless compression | Reduce storage without changing pixel values. |
+| Full pixel read-back validation | Detect output corruption or encoding errors. |
+| Optional output directory | Maintain existing command-line compatibility. |
+| Output outside propagation timing | Avoid mixing disk I/O with computational runtime. |
+| Reconstruct progression from arrival records | Avoid storing a complete raster for every timestep. |
+| Local progression figures | Improve visual interpretation without altering simulation physics. |
+| Track selected figures and manifests | Preserve reproducible presentation evidence. |
+| Ignore generated GeoTIFFs | Avoid committing regenerable raster datasets. |
