@@ -1,0 +1,37 @@
+{
+  "captured_at_utc": "2026-12-26T22:05:30.490313+00:00",
+  "base_commit": "855c83a6fa63ba3eb9a20bb5f45242e00e3e5233",
+  "source_state": "Experiment 008 working tree before commit",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "cpu_model": "Apple M1",
+  "physical_cpus": 8,
+  "logical_cpus": 8,
+  "physical_memory_bytes": 8589934592,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "cmake": "cmake version 4.5.2\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+  "gdal": "3.13.3",
+  "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+  "python_packages": {
+    "numpy": "2.5.5",
+    "rasterio": "1.5.2",
+    "matplotlib": "3.11.2"
+  },
+  "cmake_configuration": [
+    "BUILD_TESTING:BOOL=ON",
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "CMAKE_CXX_COMPILER:FILEPATH=/usr/bin/c++",
+    "CMAKE_CXX_FLAGS:STRING=",
+    "CMAKE_CXX_FLAGS_RELEASE:STRING=-O3 -DNDEBUG",
+    "WILDFIRE_ENABLE_GDAL:BOOL=ON"
+  ],
+  "execution_model": "Sequential C++",
+  "historical_start_epoch": 1714122000,
+  "physical_duration_seconds": 1800,
+  "tested_timesteps_seconds": [
+    30,
+    15,
+    10
+  ],
+  "measurement_note": "Environment captured after development runs; performance observations are single-run measurements."
+}

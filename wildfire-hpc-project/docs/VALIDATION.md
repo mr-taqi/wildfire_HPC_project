@@ -1,0 +1,74 @@
+# Wildfire HPC — Validation register
+
+## Categories and status
+
+Software correctness, numerical consistency, numerical sensitivity, independent predictive validation and operational suitability are distinct. Engineering checks do not establish physical prediction accuracy.
+
+| Experiment | Primary evidence |
+|---|---|
+| 001–002 | Sequential cellular simulation |
+| 003 | Independent multi-source BFS arrival/state verification |
+| 004 | Geographical output and read-back |
+| 005 | Weather mapping and Python–C++ reference comparison |
+| 006 | Controlled environmental spread-rate checks |
+| 007 | Controlled physical edge accumulation |
+| 008 | Integrated geographical environmental simulation and sensitivity |
+
+Original reports remain authoritative for their own workloads.
+
+## Experiment 008
+
+| Check | Reported result |
+|---|---|
+| Int16 reader and synthetic environmental initialization | Passed |
+| Full-grid DEM examination | 9,288,592 cells; aggregate reference agreement |
+| Missing valid-domain elevation | 0 |
+| Geographical raster test functions after initializer extension | 41 |
+| Full-grid environmental property comparisons | 120,751,696; 0 mismatches |
+| Repeated Python–C++ weather reference comparisons | 9,891; 0 mismatches |
+| Full-domain weather samples | 291,334,292 |
+| Field finiteness checks | 2,622,008,628 |
+| Nonfinite weather, invalid humidity, rotation magnitude failures | 0 each |
+| Initial ignition weather coverage | 157/157 |
+| Physical smoke test | Passed; 18 new cells |
+| Full historical propagation | 60 updates at 30 s; passed internal audits |
+| Synthetic physical output | Passed |
+| Full export pixel read-back, three runs | 111,463,104; 0 mismatches |
+| Python raster relationship checks | Passed for three configurations |
+| Numerical sensitivity | Three pairs compared |
+| Output checksums | 12 verified |
+| Latest reported geographical suite | 13/13 |
+| Latest reported standard suite | 10/10 |
+
+CTest executions, internal test functions, numerical comparisons, pixel checks and field checks are distinct units. Do not sum them into a scientific accuracy score.
+
+## Numerical invariants
+
+The driver validates state accounting, non-burnable and excluded geographical states, first-arrival range and sentinels, original ignition persistence, cumulative ignition accounting and physical elapsed time. The writer verifies alignment and read-back. Python checks state, step/seconds conversion, domain and ignition relationships and cross-configuration seed/barrier agreement.
+
+These checks are not an independent reimplementation of the full physical propagation trajectory. Reproduction of reported checkpoint counts does not prove full-array deterministic repeatability.
+
+## Numerical sensitivity
+
+| Pair (s) | IoU | Arrival MAE (s) | Maximum absolute difference (s) |
+|---|---:|---:|---:|
+| 30 vs 15 | 0.935151684 | 56.835872 | 255 |
+| 30 vs 10 | 0.912764440 | 75.717547 | 310 |
+| 15 vs 10 | 0.975590712 | 20.963086 | 105 |
+
+Arrival statistics exclude identical initial seeds and compare only commonly reached cells; spatial differences are reported separately. The finer run is not ground truth. Numerical convergence has not been established.
+
+## Pending
+
+- Final checkpoint regression and staged archive verification.
+- Independent geographical-scale propagation verification and repeated full-array equivalence.
+- Further timestep refinement and scientific parameter calibration.
+- OpenMP and MPI equivalence before performance evaluation.
+- Independent observed historical fire extent and arrival validation, uncertainty characterization.
+- Critical asset exposure verification and operational suitability.
+
+No reliable real-world evacuation timing, calibrated prediction or operational alert claim is supported by these results.
+
+## Evidence
+
+[Experiment 008](experiments/008_geographical_environmental_simulation.md), [pairwise comparison](experiments/008_evidence/tables/pairwise_comparison.csv), [evidence checksums](experiments/008_evidence/provenance/evidence_checksums.json), [benchmark records](BENCHMARKS.md).

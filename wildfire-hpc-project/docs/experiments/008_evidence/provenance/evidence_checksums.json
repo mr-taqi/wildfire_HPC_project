@@ -1,0 +1,23 @@
+{
+  "figures/01_final_fire_state.png": "9a831f890441f910d97f731c0c7b8f7057f4dd89034d27a6e146cd6eef8cb246",
+  "figures/01_growth_sensitivity.png": "ddf6005c29b8bb15b4cca87487599edc359c5a2932f3813158d0e4f84c2e08fe",
+  "figures/02_computational_cost.png": "cb03697b5a2ba757d3f05bcb27f53b8839ae7a3bb112865fa047ec271e6d9d8e",
+  "figures/02_district_arrival_time.png": "095af3ba55e4402dd8da3bb8b1c2599247d7c6547469887dc8b704279d339185",
+  "figures/03_detailed_fire_cluster.png": "9071bb072bdedfcdfab9a96fdc6795c88ec0b9f93536a58fe7b4973908ad1df6",
+  "figures/03_spatial_agreement.png": "29351218a30196f2c0988c53bcce61716c0432eb020c4745d48bb3e3c06ab5b9",
+  "figures/04_arrival_distributions.png": "89d055883a07de638c20591f2cfe360ebf01cf2a274396c6cec9c413538df6ba",
+  "figures/04_temporal_progression.png": "9cb970d420cabc14a0655d2ed13f70d06300c7b3883f18832662a0968c354f11",
+  "figures/05_fire_growth_analysis.png": "e1b9c48106a2f8c5d7655fd77ffb9f925209aae329c2885fac839d0f709f24a6",
+  "logs/dt10.log": "c150408bc5f21788cc2b4954780bb43b1d4a59258c98b654964b8e5c58b72af1",
+  "logs/dt15.log": "f737e2e0357ae508496222d8dc390306a71daabf64c1d9c70c6071b29bf42c14",
+  "provenance/environment.json": "68ed9b41a1730d01f8a3a2d95945e652b9191b86328af3d407eb86cdd6f6673c",
+  "provenance/input_manifest.json": "4630836b07e8832e94ca49fd3e3ea2a3f2f0723127ec0368381504b0bffe8046",
+  "provenance/output_checksums.json": "cdf0e8a3538df301438958875f145dfc3370625766192d47037e6c5e5523349e",
+  "provenance/source_checksums.json": "32e46f5b27b594c00b60a2d7e796af8b08a8304f08d60d93c1ce8c2b14ea1fea",
+  "tables/development_performance.csv": "f3ae68fa7979622ab685ea269b833ae5280d50239623c2caa08d1da25d8678a5",
+  "tables/fire_growth.csv": "aac02d8b05f0538656b66ca7bf073dc136dccd42fc50e7a1cd73df513287612e",
+  "tables/fire_growth_corrected.csv": "ed1ad93622260d4c99d7839380ef6a87ad10a061ef6c5cac95718e188abf1c73",
+  "tables/growth_comparison.csv": "523cc26fc8de068445879c72b70efb4c5cf2f2602c9188f7b4d7c43cdf6651ee",
+  "tables/pairwise_comparison.csv": "48bd2223ba5078fd11802b8192c23275ac8ad6315ce51b4d54475bc12d292378",
+  "tables/simulation_summary.csv": "2858f3a2bb4086a8bf813d1b205d472b53dfce4c82c66ad907597e068297e1a6"
+}

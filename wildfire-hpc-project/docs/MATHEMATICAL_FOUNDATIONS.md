@@ -2146,3 +2146,1128 @@ worked examples, measured results and limitations.
 
 Do not label planned mathematical concepts as
 completed functionality.
+
+
+---
+
+# Part II - Full geographical environmental simulation
+
+Experiment 008, 27 December 2026.
+
+This supplement extends the mathematical foundations established
+in Sections 1-37 with full-grid numerical examples, geographical
+output mathematics, sensitivity analysis and measured computational
+performance.
+
+All physical propagation results remain experimental and uncalibrated.
+
+## 38. Full geographical grid and indexing
+
+The Nainital simulation uses:
+
+- Rows R = 2456.
+- Columns C = 3782.
+- Total rectangular cells N = R * C.
+
+$$
+N = RC = 2456 \times 3782 = 9288592
+$$
+
+The row-major index is:
+
+$$
+i = rC+c
+$$
+
+The inverse mapping is:
+
+$$
+r = \lfloor i/C \rfloor
+$$
+
+$$
+c = i \bmod C
+$$
+
+For row 100 and column 200:
+
+$$
+i = 100(3782)+200=378400
+$$
+
+All aligned raster arrays must associate this index with the
+same geographical location.
+
+Each target cell owns eight directed incoming-edge progress slots.
+
+For direction index k:
+
+$$
+p(i,k)=8i+k,\qquad 0\leq k<8
+$$
+
+The total number of progress slots is:
+
+$$
+8N=74308736
+$$
+
+Implementation:
+
+- Grid.cpp
+- GeoInitialization.cpp
+- EnvironmentalRunner.cpp
+
+## 39. Signed elevation representation
+
+A signed 16-bit integer occupies two bytes.
+
+For a signed integer with b bits, its representable range is:
+
+$$
+-2^{b-1}\leq x\leq 2^{b-1}-1
+$$
+
+For b = 16:
+
+$$
+-32768\leq x\leq32767
+$$
+
+The actual Nainital DEM uses Int16 values with -9999
+representing missing elevation.
+
+The full elevation payload is:
+
+$$
+M_{\mathrm{DEM}}=2N=18577184\ \mathrm{bytes}
+$$
+
+Observed burnable elevation range:
+
+- Minimum: 210 m.
+- Maximum: 2632 m.
+- Missing burnable elevations: zero.
+- Missing valid-domain elevations: zero.
+
+A zero or negative elevation is not automatically missing.
+Missingness is determined by the raster NoData metadata.
+
+NoData values must not participate in physical terrain gradients.
+
+Implementation:
+
+- GeoRaster.hpp
+- GeoRaster.cpp
+- GeoInitialization.cpp
+
+## 40. Physical geographical geometry
+
+The north-up geographical grid uses EPSG:32644.
+
+Horizontal pixel dimension:
+
+$$
+d_x=28.84150982418994\ \mathrm{m}
+$$
+
+Vertical pixel dimension:
+
+$$
+d_y=28.84301967413907\ \mathrm{m}
+$$
+
+For a neighbouring offset (dr,dc):
+
+$$
+d=\sqrt{(dc\,d_x)^2+(dr\,d_y)^2}
+$$
+
+The diagonal distance is approximately:
+
+$$
+d_{\mathrm{diag}}=40.789122\ \mathrm{m}
+$$
+
+Projected pixel area is the absolute determinant of the
+linear part of the affine transformation:
+
+$$
+A_{\mathrm{cell}}=|ae-bd|
+$$
+
+For the current unrotated raster:
+
+$$
+A_{\mathrm{cell}}=d_xd_y
+=831.8762352909858\ \mathrm{m}^2
+$$
+
+This is projected planar area, not terrain surface area.
+
+The cell-centre coordinate transformation is:
+
+$$
+x=x_0+a(c+0.5)+b(r+0.5)
+$$
+
+$$
+y=y_0+d(c+0.5)+e(r+0.5)
+$$
+
+Here a,b,d,e are affine coefficients.
+
+The environmental initializer accepts north-up projected
+grids with metre linear units. Rotated and non-metric grids
+are rejected by the current integration implementation.
+
+Implementation:
+
+- GeoInitialization.cpp
+- EnvironmentalSpread.cpp
+- visualize_environmental_simulation.py
+
+## 41. Geographical classification and conservation
+
+Let B, Q and X denote the sets of burnable, non-burnable
+and excluded cells.
+
+These categories form a disjoint partition:
+
+$$
+G=B\cup Q\cup X
+$$
+
+$$
+N=|B|+|Q|+|X|
+$$
+
+Observed populations:
+
+- Burnable: 4703126.
+- Non-burnable: 72846.
+- Excluded: 4512620.
+
+Therefore:
+
+$$
+9288592=4703126+72846+4512620
+$$
+
+The valid geographical domain is:
+
+$$
+V=B\cup Q
+$$
+
+$$
+|V|=4775972
+$$
+
+Let U(k) and F(k) denote the unburned and reached/burning
+populations after computational update k.
+
+For the persistent-burning model:
+
+$$
+U(k)+F(k)=|B|
+$$
+
+After historical ignition initialization:
+
+$$
+4702969+157=4703126
+$$
+
+After the 30-second-timestep experiment:
+
+$$
+4676246+26880=4703126
+$$
+
+For newly ignited population I(k):
+
+$$
+F(k+1)=F(k)+I(k+1)
+$$
+
+$$
+U(k+1)=U(k)-I(k+1)
+$$
+
+This conservation relationship is checked by the historical
+environmental driver.
+
+Excluded environmental cells receive neutral elevation and
+fuel values. Non-burnable cells retain their fuel code and
+valid elevation; missing non-burnable elevation is neutralized.
+
+These are implementation conventions, not physical terrain
+measurements.
+
+## 42. Physical historical time integration
+
+Historical experiment:
+
+- Start: 26 April 2024, 14:30 IST.
+- End: 26 April 2024, 15:00 IST.
+- Start Unix timestamp: 1714122000.
+- End Unix timestamp: 1714123800.
+
+Physical duration:
+
+$$
+D=t_{\mathrm{end}}-t_{\mathrm{start}}=1800\ \mathrm{s}
+$$
+
+For a fixed computational timestep:
+
+$$
+K=D/\Delta t
+$$
+
+The requested duration must be divisible by the timestep.
+
+| Timestep | Updates |
+|---:|---:|
+| 30 s | 60 |
+| 15 s | 120 |
+| 10 s | 180 |
+
+For update k, using one-based indexing, the weather snapshot
+is sampled at the beginning of the interval:
+
+$$
+t_k=t_{\mathrm{start}}+(k-1)\Delta t
+$$
+
+The completed physical elapsed time is:
+
+$$
+\tau_k=k\Delta t
+$$
+
+For update 60 at a 30-second timestep:
+
+$$
+t_{60}=1714122000+59(30)=1714123770
+$$
+
+$$
+\tau_{60}=1800\ \mathrm{s}
+$$
+
+The first equation identifies the weather evaluation time.
+The second identifies the completed simulation time.
+
+The current scheme samples time-varying environmental
+conditions at the interval beginning. For a fixed eligible
+edge with continuous rate R(t), exact accumulated travel
+would be the time integral of R.
+
+The implemented increment approximates that integral by:
+
+$$
+\Delta s_k=R(t_k)\Delta t
+$$
+
+This is a left-endpoint approximation, subject to the
+existing eligibility, clamping and synchronous ignition rules.
+
+It does not establish a convergence order for the complete
+nonlinear propagation system.
+
+Implementation:
+
+- WeatherData.cpp
+- EnvironmentalRunner.cpp
+- environmental_sim_main.cpp
+
+## 43. Full-domain historical weather validation
+
+The existing spatial and temporal interpolation equations
+are documented in Sections 14-17.
+
+Experiment 008 reuses these algorithms without replacing
+their mathematical implementation.
+
+The native weather grid contains:
+
+$$
+6\times8=48
+$$
+
+spatial weather nodes.
+
+Four original weather variables are available across
+384 hourly timestamps:
+
+$$
+48\times4\times384=73728
+$$
+
+original scalar weather values.
+
+The 30-second validation interval includes both endpoints:
+
+$$
+K_{\mathrm{snapshots}}=1800/30+1=61
+$$
+
+The total number of local weather samples is:
+
+$$
+4775972\times61=291334292
+$$
+
+Each sample contains nine numerical quantities:
+
+$$
+291334292\times9=2622008628
+$$
+
+field finiteness checks.
+
+Observed results:
+
+- Nonfinite values: zero.
+- Relative humidity outside 0-100 percent: zero.
+- Wind rotation magnitude tolerance failures: zero.
+- Minimum RH: 14.249705758 percent.
+- Maximum RH: 23.756936520 percent.
+- Minimum wind speed: 3.335975727 m/s.
+- Maximum wind speed: 6.182916164 m/s.
+- Minimum temperature: 29.962125427 degrees Celsius.
+- Maximum temperature: 39.402630007 degrees Celsius.
+
+An orthogonal wind rotation preserves vector magnitude
+in exact arithmetic:
+
+$$
+u_g^2+v_g^2=u^2+v^2
+$$
+
+The measured maximum magnitude discrepancy was
+0.000000184 m/s.
+
+The validation allowed the following tolerance because
+the rotation coefficients are stored in Float32:
+
+$$
+\epsilon=2\times10^{-6}\max(1,\|\mathbf{w}\|)
+$$
+
+The complete domain validation tests numerical admissibility
+and mapping membership. It is not an independent verification
+of atmospheric observations at every fine-resolution cell.
+
+The existing Python-C++ reference validation was also
+repeated:
+
+- Reference records: 1099.
+- Numerical comparisons: 9891.
+- Mismatches: zero.
+- Maximum discrepancy: 5.258016244625e-13.
+
+## 44. Physical arrival-time raster
+
+The existing arrival array stores signed Int32
+computational arrival timesteps.
+
+The sentinel definitions are:
+
+| Value | Meaning |
+|---:|---|
+| -4 | Unknown arrival |
+| -3 | Unreached |
+| -2 | Non-burnable |
+| -1 | Excluded |
+| 0 | Initial historical ignition |
+| Positive | First arrival update |
+
+Physical arrival conversion is piecewise:
+
+$$
+T(a)=
+\begin{cases}
+a,&a<0\\
+a\Delta t,&a\geq0
+\end{cases}
+$$
+
+Negative values are categorical codes, not elapsed seconds.
+
+For example, at a 30-second timestep:
+
+- Arrival 17 becomes 510 seconds.
+- Arrival 0 remains 0.
+- Excluded sentinel -1 remains -1.
+- Non-burnable sentinel -2 remains -2.
+
+The positive arrival example corresponds to 14:38:30 IST.
+
+The physical raster uses Float64 storage and contains
+experimental calibration metadata.
+
+The original arrival-step raster remains available.
+
+Implementation:
+
+- FireState.cpp
+- EnvironmentalRunner.cpp
+- GeoOutput.cpp
+
+## 45. Reconstructing geographical extent from arrival records
+
+For simulation time t, the cumulative reached-cell set is:
+
+$$
+F(t)=\{i:0\leq T_i\leq t\}
+$$
+
+Using an indicator function:
+
+$$
+N(t)=\sum_{i=0}^{N-1}
+\mathbf{1}_{0\leq T_i\leq t}
+$$
+
+For the persistent-burning model:
+
+$$
+t_1\leq t_2\Rightarrow F(t_1)\subseteq F(t_2)
+$$
+
+This property applies within one simulation run.
+It does not require different timestep configurations
+to produce nested reached-cell sets.
+
+The original 30-second simulation checkpoints are:
+
+| Elapsed minutes | Reached cells |
+|---:|---:|
+| 0 | 157 |
+| 5 | 1702 |
+| 10 | 5277 |
+| 15 | 9893 |
+| 20 | 15055 |
+| 25 | 20636 |
+| 30 | 26880 |
+
+For an interval ending at time t:
+
+$$
+I(t)=N(t)-N(t-\Delta t)
+$$
+
+At initialization, the 157 seed cells are recorded separately
+from propagation-generated ignitions.
+
+The original archived growth CSV counts the initial seeds
+as an initial increment. The corrected CSV distinguishes
+initial seeds from newly reached cells.
+
+## 46. Projected reached-cell area
+
+Projected geographical extent is calculated from
+the reached population:
+
+$$
+A(t)=N(t)A_{\mathrm{cell}}
+$$
+
+In square kilometres:
+
+$$
+A_{\mathrm{km^2}}(t)=
+\frac{N(t)A_{\mathrm{cell}}}{10^6}
+$$
+
+For the final 30-second-timestep result:
+
+$$
+A=
+\frac{26880(831.8762352909858)}{10^6}
+$$
+
+$$
+A=22.3608332046217\ \mathrm{km}^2
+$$
+
+Final sensitivity results:
+
+| Timestep | Cells | Projected area in km2 |
+|---:|---:|---:|
+| 30 s | 26880 | 22.360833 |
+| 15 s | 28744 | 23.911451 |
+| 10 s | 29449 | 24.497923 |
+
+These values represent modelled reached-cell area.
+They do not measure actual fire consumption, observed
+burn severity or burned terrain surface area.
+
+## 47. Scientific raster visualization
+
+Categorical visualization associates each discrete state
+with a fixed display colour.
+
+Continuous arrival-time visualization uses a normalized
+physical arrival value:
+
+$$
+z=\frac{T-T_{\min}}{T_{\max}-T_{\min}}
+$$
+
+For the historical 30-minute experiment:
+
+$$
+z=T/1800
+$$
+
+Examples:
+
+- 0 seconds: normalized value 0.
+- 900 seconds: normalized value 0.5.
+- 1800 seconds: normalized value 1.
+
+Negative arrival sentinels are masked before
+applying the arrival-time colour scale.
+
+The colour indicates elapsed arrival time, not temperature
+or fire intensity.
+
+The terrain background uses elevation values independently.
+
+A display transform does not modify the original numerical
+raster or increase its underlying geographical resolution.
+
+Implementation:
+
+- visualize_environmental_simulation.py
+
+## 48. Local geographical window selection
+
+The visualization script evaluates overlapping
+256 by 256 cell windows with a stride of 128 cells.
+
+For a candidate window W:
+
+$$
+C(W)=\sum_{i\in W}\mathbf{1}_{T_i\geq0}
+$$
+
+The selected visualization window maximizes the count among
+the evaluated candidate windows:
+
+$$
+W^*=\operatorname*{arg\,max}_{W}C(W)
+$$
+
+Actual selected bounds, using half-open array indices:
+
+- Rows: [640,896).
+- Columns: [1664,1920).
+
+Total cells:
+
+$$
+256^2=65536
+$$
+
+Reached cells after 30 minutes:
+
+$$
+C(W^*)=3882
+$$
+
+Window projected area:
+
+$$
+65536A_{\mathrm{cell}}/10^6
+\approx54.52\ \mathrm{km}^2
+$$
+
+The selected window's reached-cell area is approximately
+3.23 square kilometres.
+
+This is a high-density visualization window, not a
+scientifically established hazard ranking.
+
+## 49. Timestep discretization and sensitivity
+
+For one edge of length d and a constant eligible spread rate R:
+
+$$
+T_{\mathrm{exact}}=d/R
+$$
+
+Ignoring floating-point tolerance, the boundary-quantized
+arrival is:
+
+$$
+T_{\mathrm{discrete}}=
+\left\lceil\frac{T_{\mathrm{exact}}}{\Delta t}\right\rceil
+\Delta t
+$$
+
+The single-edge discretization delay satisfies:
+
+$$
+0\leq T_{\mathrm{discrete}}-T_{\mathrm{exact}}<\Delta t
+$$
+
+For an exact travel time of 63 seconds:
+
+| Timestep | Discrete arrival | Delay |
+|---:|---:|---:|
+| 30 s | 90 s | 27 s |
+| 15 s | 75 s | 12 s |
+| 10 s | 70 s | 7 s |
+
+This simplified bound does not bound the total error of a
+multi-edge, time-varying environmental simulation.
+
+Relative population change from run A to run B is:
+
+$$
+\delta_N=
+100\frac{N_B-N_A}{N_A}
+$$
+
+Observed changes:
+
+- 30 s to 15 s: approximately +6.93 percent.
+- 15 s to 10 s: approximately +2.45 percent.
+- 30 s to 10 s: approximately +9.56 percent.
+
+The decreasing aggregate difference is encouraging but does
+not establish formal numerical convergence.
+
+## 50. Spatial agreement between numerical solutions
+
+For reached-cell sets A and B:
+
+$$
+I=|A\cap B|
+$$
+
+$$
+U=|A\cup B|=|A|+|B|-I
+$$
+
+Jaccard similarity, also called intersection over union:
+
+$$
+J(A,B)=\frac{I}{U}
+$$
+
+For the 15-second and 10-second simulations:
+
+$$
+I=28737
+$$
+
+$$
+U=28744+29449-28737=29456
+$$
+
+$$
+J=28737/29456=0.975590712
+$$
+
+The spatial agreement is approximately 97.559 percent.
+
+The asymmetric differences are:
+
+$$
+|A\setminus B|=7
+$$
+
+$$
+|B\setminus A|=712
+$$
+
+The symmetric difference is:
+
+$$
+|A\triangle B|=7+712=719
+$$
+
+Observed pairwise results:
+
+| Comparison | Intersection | Union | IoU |
+|---|---:|---:|---:|
+| 30 vs 15 | 26880 | 28744 | 0.935151684 |
+| 30 vs 10 | 26880 | 29449 | 0.912764440 |
+| 15 vs 10 | 28737 | 29456 | 0.975590712 |
+
+The 30-second reached set is contained in both finer sets
+at the final simulation time.
+
+The 15-second reached set is not strictly contained in
+the 10-second reached set.
+
+Implementation:
+
+- analyze_timestep_sensitivity.py
+
+## 51. Arrival-time discrepancy statistics
+
+Let C be the common reached-cell set after excluding
+the identical time-zero ignition cells.
+
+For each i in C:
+
+$$
+e_i=T_i^A-T_i^B
+$$
+
+The mean absolute discrepancy is:
+
+$$
+MAE=\frac{1}{n}\sum_{i=1}^{n}|e_i|
+$$
+
+The root mean squared discrepancy is:
+
+$$
+RMSE=\sqrt{\frac{1}{n}\sum_{i=1}^{n}e_i^2}
+$$
+
+The maximum absolute discrepancy is:
+
+$$
+E_{\max}=\max_i|e_i|
+$$
+
+The mean signed discrepancy is:
+
+$$
+ME=\frac{1}{n}\sum_{i=1}^{n}e_i
+$$
+
+A positive ME indicates that run A generally reaches
+common cells later than run B.
+
+For the 15-second versus 10-second comparison:
+
+$$
+n=28737-157=28580
+$$
+
+Observed values:
+
+- MAE: 20.963086 s.
+- RMSE: 26.788656 s.
+- Maximum absolute discrepancy: 105 s.
+- Mean signed discrepancy: 19.829076 s.
+
+Complete results:
+
+| Pair | MAE (s) | RMSE (s) | Maximum (s) | Signed mean (s) |
+|---|---:|---:|---:|---:|
+| 30 vs 15 | 56.835872 | 68.106133 | 255 | 56.823523 |
+| 30 vs 10 | 75.717547 | 88.891311 | 310 | 75.706320 |
+| 15 vs 10 | 20.963086 | 26.788656 | 105 | 19.829076 |
+
+These discrepancies compare numerical solutions, not
+predictions against observed historical arrival times.
+
+Cells reached only by one run are accounted for separately
+through spatial agreement metrics.
+
+Histogram bins count discrepancy values falling within
+specified numerical intervals.
+
+For bin j:
+
+$$
+H_j=\sum_i\mathbf{1}_{b_j\leq e_i<b_{j+1}}
+$$
+
+The final histogram interval includes its right endpoint
+under NumPy histogram conventions.
+
+## 52. Full-grid memory and storage mathematics
+
+Observed EnvironmentalCell size:
+
+$$
+S_{\mathrm{environment}}=16\ \mathrm{bytes}
+$$
+
+Environmental vector payload:
+
+$$
+M_{\mathrm{environment}}=16N=148617472\ \mathrm{bytes}
+$$
+
+Eight Float64 progress values per rectangular cell:
+
+$$
+M_{\mathrm{progress}}=8N(8)=594469888\ \mathrm{bytes}
+$$
+
+Two one-byte state buffers and one Int32 arrival array:
+
+$$
+M_{\mathrm{state}}=N(1+1+4)=55731552\ \mathrm{bytes}
+$$
+
+Combined numerical payload of these three components:
+
+$$
+M_{\mathrm{core}}=16N+64N+6N
+$$
+
+$$
+M_{\mathrm{core}}=86(9288592)=798818912\ \mathrm{bytes}
+$$
+
+This excludes input rasters, weather arrays, temporary
+buffers, allocator overhead and external libraries.
+
+Expanded weather storage for all 61 validation timestamps
+would require nine Float64 values per valid cell:
+
+$$
+M_{\mathrm{expanded}}=4775972(61)(9)(8)
+$$
+
+$$
+M_{\mathrm{expanded}}=20976069024\ \mathrm{bytes}
+$$
+
+Approximately 19.54 GiB.
+
+One native four-field weather snapshot has a numerical
+payload of:
+
+$$
+48(4)(8)=1536\ \mathrm{bytes}
+$$
+
+The complete weather binary occupies 100888344 bytes.
+
+On-demand interpolation avoids materializing the entire
+fine-resolution weather cube.
+
+The environment vector is transferred using C++ move
+semantics to avoid an unnecessary deep copy of its storage.
+
+The four output raster payloads require:
+
+$$
+M_{\mathrm{output}}=N(1+4+8+1)
+$$
+
+$$
+M_{\mathrm{output}}=130040288\ \mathrm{bytes}
+$$
+
+For exact compressed file sizes S_j, the payload-to-file
+compression ratio is:
+
+$$
+CR=\frac{M_{\mathrm{output}}}{\sum_j S_j}
+$$
+
+This is a numerical-payload-to-file-size ratio, not a
+codec-only compression measurement.
+
+Binary storage unit conversions:
+
+$$
+1\ \mathrm{MiB}=2^{20}\ \mathrm{bytes}
+$$
+
+$$
+1\ \mathrm{GiB}=2^{30}\ \mathrm{bytes}
+$$
+
+Maximum resident set size and macOS peak memory footprint
+are different process memory measurements.
+
+Both are preserved independently in the benchmark records.
+
+## 53. Measured computational performance
+
+Weather sample throughput is:
+
+$$
+Q=\frac{N_{\mathrm{samples}}}{T_{\mathrm{sampling}}}
+$$
+
+For the full-domain validation:
+
+$$
+Q=\frac{291334292}{5.745520417}
+$$
+
+Approximately 50.71 million samples per second.
+
+This includes the validator's numerical checking workload.
+
+For a propagation run:
+
+$$
+T_{\mathrm{avg}}=\frac{T_{\mathrm{propagation}}}{K}
+$$
+
+Observed results:
+
+| Timestep | Updates | Runtime (s) | Mean ms/update |
+|---:|---:|---:|---:|
+| 30 s | 60 | 7.948324 | 132.472 |
+| 15 s | 120 | 15.968093 | 133.067 |
+| 10 s | 180 | 24.098947 | 133.883 |
+
+Relative computational cost is:
+
+$$
+C_{B/A}=\frac{T_B}{T_A}
+$$
+
+For the 10-second versus 30-second run:
+
+$$
+C_{10/30}=\frac{24.098947}{7.948324}
+\approx3.032
+$$
+
+For the existing full-grid traversal and bounded number of
+directions per target, the computational complexity is:
+
+$$
+O(NK)
+$$
+
+For fixed physical duration D:
+
+$$
+O\left(\frac{ND}{\Delta t}\right)
+$$
+
+The measured runtime increases approximately in proportion
+to the update count.
+
+The physical-time-to-computation ratio is:
+
+$$
+F=\frac{D}{T_{\mathrm{propagation}}}
+$$
+
+For the original run without geographical export:
+
+$$
+F=\frac{1800}{7.944268}\approx226.58
+$$
+
+This is not parallel speedup.
+
+The measured complete process runtime was 8.82 seconds.
+The propagation-only runtime excludes setup, final audit
+and geographical output.
+
+The export-enabled 30-second run required 0.686465 seconds
+for geographical output.
+
+All reported performance observations are individual
+development executions, not repeated comparative HPC
+benchmark distributions.
+
+## 54. Future formal HPC benchmarking mathematics
+
+The following metrics extend the earlier future-HPC
+discussion. They are proposed for subsequent controlled
+OpenMP and MPI experiments, not completed Experiment 008
+parallel results.
+
+For n repeated runtime measurements:
+
+$$
+\bar{T}=\frac{1}{n}\sum_{i=1}^{n}T_i
+$$
+
+Sample standard deviation:
+
+$$
+s=\sqrt{\frac{\sum_i(T_i-\bar{T})^2}{n-1}}
+$$
+
+Coefficient of variation:
+
+$$
+CV=100s/\bar{T}
+$$
+
+Parallel speedup:
+
+$$
+S_p=T_1/T_p
+$$
+
+Parallel efficiency:
+
+$$
+E_p=100S_p/p
+$$
+
+Runtime reduction:
+
+$$
+R_p=100\left(1-\frac{T_p}{T_1}\right)
+$$
+
+Illustrative example, not an observed parallel result:
+
+- Sequential propagation time: 7.944268 seconds.
+- Hypothetical four-thread runtime: 2.5 seconds.
+
+$$
+S_4=7.944268/2.5\approx3.178
+$$
+
+$$
+E_4=100(3.178)/4\approx79.44\%
+$$
+
+Strong scaling holds the total problem size fixed while
+increasing processing elements.
+
+Weak scaling increases the total problem size approximately
+in proportion to the processing elements, preserving
+approximately constant work per processing element.
+
+For ideal weak scaling relative to a one-element reference:
+
+$$
+E_{\mathrm{weak}}=
+100\frac{T_1(N_1)}{T_p(pN_1)}
+$$
+
+The sequential and parallel runs must use consistent
+physical parameters, inputs, numerical correctness criteria,
+timing boundaries and documented hardware conditions.
+
+A provisional benchmark protocol is ten measured repetitions
+per configuration following warm-up runs, with median,
+mean, sample standard deviation and runtime range reported.
+
+Formal benchmarking, independent predictive validation,
+scientific calibration and operational decision support
+remain future development milestones.
+
+See:
+
+- [Experiment 008](experiments/008_geographical_environmental_simulation.md)
+- [Performance and Benchmarks](BENCHMARKS.md)
+- [Validation](VALIDATION.md)
+
+### Experiment 008 checkpoint clarifications
+
+The O(NK) discussion describes the full-grid traversal with bounded neighbour count, not a strict worst-case bound for every operation. With M mapped cells and q_k candidate weather lookups at update k, binary-search mapping can contribute O(sum_k q_k log M) additional work. If each candidate performs a bounded number of local weather calculations, an indicative total bound is O(NK + sum_k q_k log M), excluding setup, I/O and external library costs. For this fixed dataset the observed update cost was nearly constant.
+
+Exact compressed raster sizes and numerical-payload-to-file-size ratios are available in [raster storage records](benchmarks/experiment_008_raster_storage.csv). For example, a raster with N cells and S bytes per cell has raw payload NS; dividing by its measured complete GeoTIFF file size gives the payload-to-file-size ratio, including file metadata and tiling overhead. The ratio is not a measurement of LZW codec performance in isolation.
+
+The historical model's 15-second setting is provisional. Neither the observed IoU nor arrival-time discrepancies establish accuracy against independently observed fire spread.

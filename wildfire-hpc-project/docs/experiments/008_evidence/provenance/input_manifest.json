@@ -1,0 +1,26 @@
+{
+  "data/processed/fuel/nainital_fuel_classes_aligned_utm44n.tif": {
+    "bytes": 389910,
+    "sha256": "1f487927d30fa5eae28ced27a77655c1d09a9c56c99b5201a1669264eb75060c"
+  },
+  "data/processed/simulation/nainital_simulation_domain_mask.tif": {
+    "bytes": 88241,
+    "sha256": "50bbe577bcc56c5f74c790444000827fe708b15a04f7b19446d990c3ce8554da"
+  },
+  "data/processed/elevation/nainital_dem_utm44n.tif": {
+    "bytes": 5990958,
+    "sha256": "ff5218f6ff243a8974fd4f69b29f9700d8fe6f6b65992171c59215cb2e5eabca"
+  },
+  "data/processed/era5/cpp_input/nainital_weather_v1.bin": {
+    "bytes": 100888344,
+    "sha256": "1fa5e28bf2a3571e9a3808221f3c5154717bbcb14190b7ba83ba5adedb04ba7b"
+  },
+  "data/processed/era5/cpp_input/weather_reference.csv": {
+    "bytes": 207629,
+    "sha256": "1eff554854039e820e6bad0d5a4902f482a6649cda1b1938c86cacca659ae591"
+  },
+  "data/processed/firms/nainital_initial_ignitions.csv": {
+    "bytes": 1634,
+    "sha256": "8ace96c07ed7111a7da0a85247468eac72569e306af3a4ea98c3515afb17c13b"
+  }
+}

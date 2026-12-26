@@ -5,6 +5,7 @@
 #include <cpl_string.h>
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <filesystem>
 #include <iostream>
@@ -49,7 +50,11 @@ void writeAndVerifyRaster(
     const std::vector<Value>& values,
     GDALDataType type,
     const std::string& description,
-    std::size_t timestep
+    std::size_t timestep,
+    const std::string& time_unit =
+        "UNCALIBRATED_SIMULATION_STEP",
+    std::optional<double> physical_timestep_seconds =
+        std::nullopt
 ) {
 
     require(
@@ -159,10 +164,31 @@ void writeAndVerifyRaster(
     require(
         output->SetMetadataItem(
             "TIME_UNIT",
-            "UNCALIBRATED_SIMULATION_STEP"
+            time_unit.c_str()
         ) == CE_None,
         "Cannot assign simulation time unit"
     );
+
+    if (physical_timestep_seconds.has_value()) {
+
+        require(
+            output->SetMetadataItem(
+                "PHYSICAL_TIMESTEP_SECONDS",
+                std::to_string(
+                    physical_timestep_seconds.value()
+                ).c_str()
+            ) == CE_None,
+            "Cannot assign physical timestep metadata"
+        );
+
+        require(
+            output->SetMetadataItem(
+                "MODEL_CALIBRATION",
+                "EXPERIMENTAL"
+            ) == CE_None,
+            "Cannot assign calibration metadata"
+        );
+    }
 
     auto* band = output->GetRasterBand(1);
 
@@ -313,7 +339,8 @@ void writeAndVerifyRaster(
 void writeSimulationOutputs(
     const FireState& fire,
     const RasterMetadata& reference,
-    const std::string& output_directory
+    const std::string& output_directory,
+    std::optional<double> physical_timestep_seconds
 ) {
 
     const auto& grid = fire.current();
@@ -332,6 +359,29 @@ void writeSimulationOutputs(
         "Empty output directory"
     );
 
+    if (physical_timestep_seconds.has_value()) {
+
+        const double dt =
+            physical_timestep_seconds.value();
+
+        require(
+            std::isfinite(dt) && dt > 0.0,
+            "Invalid physical output timestep"
+        );
+
+        require(
+            std::isfinite(
+                static_cast<double>(fire.timestep()) * dt
+            ),
+            "Physical output time overflow"
+        );
+    }
+
+    const std::string step_time_unit =
+        physical_timestep_seconds.has_value()
+        ? "COMPUTATIONAL_STEP"
+        : "UNCALIBRATED_SIMULATION_STEP";
+
     const fs::path destination(output_directory);
 
     require(
@@ -345,6 +395,12 @@ void writeSimulationOutputs(
     std::vector<ArrivalTime> arrivals(grid.size());
 
     std::vector<std::uint8_t> ignitions(grid.size());
+
+    std::vector<double> arrival_seconds;
+
+    if (physical_timestep_seconds.has_value()) {
+        arrival_seconds.resize(grid.size());
+    }
 
     std::size_t index = 0;
 
@@ -370,6 +426,15 @@ void writeSimulationOutputs(
 
             arrivals[index] = arrival;
 
+            if (physical_timestep_seconds.has_value()) {
+
+                arrival_seconds[index] =
+                    arrival < 0
+                    ? static_cast<double>(arrival)
+                    : static_cast<double>(arrival) *
+                        physical_timestep_seconds.value();
+            }
+
             ignitions[index] =
                 arrival == 0 ? 1 : 0;
         }
@@ -392,7 +457,9 @@ void writeSimulationOutputs(
             GDT_Byte,
             "0=Unburned,1=Burning,2=Burned,"
             "3=NonBurnable,4=Excluded",
-            fire.timestep()
+            fire.timestep(),
+            step_time_unit,
+            physical_timestep_seconds
         );
 
         writeAndVerifyRaster(
@@ -403,7 +470,9 @@ void writeSimulationOutputs(
             "-4=Unknown,-3=Unreached,"
             "-2=NonBurnable,-1=Excluded,"
             "0+=First arrival timestep",
-            fire.timestep()
+            fire.timestep(),
+            step_time_unit,
+            physical_timestep_seconds
         );
 
         writeAndVerifyRaster(
@@ -412,8 +481,26 @@ void writeSimulationOutputs(
             ignitions,
             GDT_Byte,
             "0=Other cell,1=Initial ignition",
-            fire.timestep()
+            fire.timestep(),
+            step_time_unit,
+            physical_timestep_seconds
         );
+
+        if (physical_timestep_seconds.has_value()) {
+
+            writeAndVerifyRaster(
+                destination / "arrival_seconds.tif",
+                reference,
+                arrival_seconds,
+                GDT_Float64,
+                "-4=Unknown,-3=Unreached,"
+                "-2=NonBurnable,-1=Excluded,"
+                "0+=Modelled elapsed arrival seconds",
+                fire.timestep(),
+                "SECONDS",
+                physical_timestep_seconds
+            );
+        }
 
     } catch (...) {
 
@@ -421,7 +508,8 @@ void writeSimulationOutputs(
         for (const auto* name : {
             "fire_state.tif",
             "arrival_time.tif",
-            "initial_ignitions.tif"
+            "initial_ignitions.tif",
+            "arrival_seconds.tif"
         }) {
 
             std::error_code error;

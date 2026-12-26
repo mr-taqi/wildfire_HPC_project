@@ -35,6 +35,21 @@ ByteRaster readByteRaster(
     const std::string& path
 );
 
+struct Int16Raster {
+    RasterMetadata metadata;
+
+    std::vector<std::int16_t> values;
+
+    std::int16_t at(
+        std::ptrdiff_t row,
+        std::ptrdiff_t col
+    ) const;
+};
+
+Int16Raster readInt16Raster(
+    const std::string& path
+);
+
 void validateRasterAlignment(
     const RasterMetadata& reference,
     const RasterMetadata& candidate

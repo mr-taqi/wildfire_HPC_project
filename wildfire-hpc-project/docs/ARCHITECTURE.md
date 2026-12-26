@@ -183,3 +183,33 @@ Each target owns eight incoming-edge progress values.
 
 See [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md)
 for equations, numerical examples and implementation details.
+
+## Current geographical environmental architecture — Experiment 008 (27 December 2026)
+
+This section supersedes earlier historical future-work descriptions.
+
+```text
+WorldCover fuel + domain mask + SRTM Int16 DEM
+                    |
+             GeoRaster / GeoInitialization (wildfire_geo)
+                    |
+             FireState + EnvironmentalCell vector + pixel dimensions
+                    |
+FIRMS ignition CSV -> historical environmental driver <- ERA5 WeatherData
+                    |
+             EnvironmentalSpread / EnvironmentalRunner (wildfire_core)
+                    |
+             Synchronous updates + persistent first arrival + edge progress
+                    |
+             Optional GeoOutput (wildfire_geo)
+                    |
+             State / arrival steps / physical seconds / initial seeds
+                    |
+             Python visualization + numerical sensitivity analysis
+```
+
+`wildfire_core` remains GDAL-independent. `wildfire_geo` owns raster reading, geographical initialization and output. `wildfire_environmental_sim` coordinates historical ignitions, immutable interval-beginning weather snapshots and the existing physical runner. Each target owns eight independent incoming-edge progress slots. Move semantics transfer the environment vector without a deep copy. The original deterministic engine and legacy output mode remain available.
+
+Optional output is timed separately from propagation. Scientific figures and compact evidence are archived under `docs/experiments/008_evidence/`; raw regenerated rasters remain outside tracked documentation. OpenMP and MPI are pending.
+
+See [Experiment 008](experiments/008_geographical_environmental_simulation.md), [Benchmarks](BENCHMARKS.md), [Validation](VALIDATION.md) and [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md).

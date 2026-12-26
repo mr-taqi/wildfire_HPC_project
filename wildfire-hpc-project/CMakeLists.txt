@@ -309,3 +309,51 @@ target_sources(wildfire_core PRIVATE
 if(BUILD_TESTING)
     add_wildfire_test(test_environmental_runner)
 endif()
+
+# --------------------------------------------------
+# Historical environmental simulation
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_GDAL)
+
+    add_executable(wildfire_environmental_sim
+        src/environmental_sim_main.cpp
+    )
+
+    target_link_libraries(
+        wildfire_environmental_sim PRIVATE
+        wildfire_geo
+    )
+
+    enable_project_warnings(
+        wildfire_environmental_sim
+    )
+
+endif()
+
+# --------------------------------------------------
+# Physical geographical output correctness
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_GDAL AND BUILD_TESTING)
+
+    add_executable(test_physical_geo_output
+        tests/test_physical_geo_output.cpp
+    )
+
+    target_link_libraries(
+        test_physical_geo_output PRIVATE
+        wildfire_geo
+        GDAL::GDAL
+    )
+
+    enable_project_warnings(
+        test_physical_geo_output
+    )
+
+    add_test(
+        NAME test_physical_geo_output
+        COMMAND test_physical_geo_output
+    )
+
+endif()

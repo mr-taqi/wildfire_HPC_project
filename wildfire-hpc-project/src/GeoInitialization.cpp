@@ -1,5 +1,10 @@
 #include "GeoInitialization.hpp"
 
+#include <ogr_spatialref.h>
+
+#include <cmath>
+#include <utility>
+
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -116,6 +121,175 @@ FireState initializeGeographicalFireState(
     }
 
     return fire;
+}
+
+
+GeographicalEnvironment initializeGeographicalEnvironment(
+    const ByteRaster& fuel,
+    const ByteRaster& domain,
+    const Int16Raster& elevation
+) {
+
+    validateRasterAlignment(
+        fuel.metadata,
+        domain.metadata
+    );
+
+    validateRasterAlignment(
+        fuel.metadata,
+        elevation.metadata
+    );
+
+    const auto& gt = fuel.metadata.geotransform;
+
+    // The current propagation engine assumes a
+    // north-up, axis-aligned geographical grid.
+
+    if (gt[2] != 0.0 || gt[4] != 0.0 ||
+        gt[1] <= 0.0 || gt[5] >= 0.0) {
+
+        throw std::runtime_error(
+            "Expected north-up geographical grid"
+        );
+    }
+
+    const double pixel_width = gt[1];
+
+    const double pixel_height = -gt[5];
+
+    OGRSpatialReference crs;
+
+    if (crs.SetFromUserInput(
+            fuel.metadata.projection_wkt.c_str()
+        ) != OGRERR_NONE) {
+
+        throw std::runtime_error(
+            "Invalid environmental grid CRS"
+        );
+    }
+
+    if (!crs.IsProjected()) {
+
+        throw std::runtime_error(
+            "Environmental grid must use projected CRS"
+        );
+    }
+
+    const double linear_units = crs.GetLinearUnits();
+
+    if (!std::isfinite(linear_units) ||
+        std::abs(linear_units - 1.0) > 1e-12) {
+
+        throw std::runtime_error(
+            "Environmental grid must use metre units"
+        );
+    }
+
+    const auto rows = fuel.metadata.rows;
+    const auto cols = fuel.metadata.cols;
+
+    if (rows >
+        std::numeric_limits<std::size_t>::max() / cols) {
+
+        throw std::overflow_error(
+            "Environmental grid size overflow"
+        );
+    }
+
+    const auto count = rows * cols;
+
+    if (count >
+        std::numeric_limits<std::uint32_t>::max()) {
+
+        throw std::overflow_error(
+            "Environmental cell index overflow"
+        );
+    }
+
+    if (elevation.values.size() != count) {
+
+        throw std::runtime_error(
+            "Elevation storage size mismatch"
+        );
+    }
+
+    // The DEM reader preserves NoData metadata.
+    // Reject metadata that cannot describe an Int16 value.
+
+    if (elevation.metadata.nodata.has_value()) {
+
+        const double nodata =
+            elevation.metadata.nodata.value();
+
+        if (!std::isfinite(nodata) ||
+            std::trunc(nodata) != nodata ||
+            nodata <
+                std::numeric_limits<std::int16_t>::min() ||
+            nodata >
+                std::numeric_limits<std::int16_t>::max()) {
+
+            throw std::runtime_error(
+                "Invalid Int16 elevation NoData metadata"
+            );
+        }
+    }
+
+    // Reuse the existing validated geographical
+    // classification and initialization implementation.
+
+    auto fire = initializeGeographicalFireState(
+        fuel,
+        domain
+    );
+
+    std::vector<EnvironmentalCell> environment;
+
+    environment.resize(count);
+
+    for (std::size_t i = 0; i < count; ++i) {
+
+        const auto state = classifyGeographicalCell(
+            fuel.values[i],
+            domain.values[i]
+        );
+
+        if (state == CellState::Excluded) {
+
+            environment[i] = EnvironmentalCell{
+                0.0,
+                0
+            };
+
+            continue;
+        }
+
+        const double height =
+            static_cast<double>(elevation.values[i]);
+
+        const bool missing =
+            elevation.metadata.nodata.has_value()
+            && height == elevation.metadata.nodata.value();
+
+        if (state == CellState::Unburned && missing) {
+
+            throw std::runtime_error(
+                "Missing burnable elevation at index "
+                + std::to_string(i)
+            );
+        }
+
+        environment[i] = EnvironmentalCell{
+            missing ? 0.0 : height,
+            fuel.values[i]
+        };
+    }
+
+    return GeographicalEnvironment{
+        std::move(fire),
+        std::move(environment),
+        pixel_width,
+        pixel_height
+    };
 }
 
 } // namespace wildfire

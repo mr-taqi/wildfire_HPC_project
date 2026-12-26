@@ -130,3 +130,15 @@ first arrival at timestep boundaries.
 Parameters remain experimental and require calibration.
 
 See [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md).
+
+## Integrated historical environmental methodology — Experiment 008 (27 December 2026)
+
+Validate fuel, domain and signed elevation rasters for alignment and projected north-up metre geometry. Initialize geographical fire states, then historical FIRMS representative seed cells. Load the existing compact ERA5 weather binary and verify mapping membership. At the beginning of each computational interval prepare an immutable native weather snapshot. Sample receiving-cell weather on demand using the existing spatial interpolation and projected wind transformation.
+
+Compute directional rate from fuel, terrain gradient, projected wind and relative humidity. Accumulate independent eligible incoming-edge distances. Apply synchronous boundary ignition and preserve first arrival. The model retains persistent burning. Physical duration and integer timestep are independently configurable, with exact divisibility required.
+
+Experiment 008 uses 1800 physical seconds and 30-, 15-, 10-second timesteps. Compare reached populations, projected area, spatial intersection/union, IoU, common propagated-cell MAE/RMSE/max/signed discrepancy, computational time and memory. Separate initial seeds from propagated cells. A 15-second timestep is a provisional balanced configuration, not a proven converged or scientifically calibrated resolution.
+
+Export physical seconds alongside computational arrival steps, preserving negative sentinels. Python visualization and analysis operate on numerical output without altering it. Distinguish time colours from intensity and terrain colours from fuel classes. Scientific predictive calibration and operational suitability remain pending.
+
+See [Experiment 008](experiments/008_geographical_environmental_simulation.md) and [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md).

@@ -1,0 +1,50 @@
+experiment,phase,seconds,evidence_source
+dem_full_grid,wall,0.88,terminal transcript
+dem_full_grid,user_cpu,0.21,terminal transcript
+dem_full_grid,system_cpu,0.07,terminal transcript
+environment_initialization,wall,1.23,terminal transcript
+environment_initialization,user_cpu,0.49,terminal transcript
+environment_initialization,system_cpu,0.17,terminal transcript
+environment_initialization,raster_loading,0.130283,terminal transcript
+environment_initialization,environment_initialization,0.113055,terminal transcript
+environment_initialization,full_grid_validation,0.086538,terminal transcript
+environment_initialization,runner_construction,0.09659,terminal transcript
+weather_reference_validation,load_and_validation,0.107587,terminal transcript
+weather_full_domain,wall,6.63,terminal transcript
+weather_full_domain,user_cpu,5.89,terminal transcript
+weather_full_domain,system_cpu,0.14,terminal transcript
+weather_full_domain,weather_loading,0.065403209,terminal transcript
+weather_full_domain,mapping_validation,0.010307667,terminal transcript
+weather_full_domain,sampling_and_checks,5.745520417,terminal transcript
+physical_smoke_test,wall,1.32,earlier transcribed terminal record; original not rechecked
+physical_smoke_test,setup,0.494037,earlier transcribed terminal record; original not rechecked
+physical_smoke_test,snapshot,4e-06,earlier transcribed terminal record; original not rechecked
+physical_smoke_test,propagation,0.140048,earlier transcribed terminal record; original not rechecked
+physical_smoke_test,final_audit,0.042401,earlier transcribed terminal record; original not rechecked
+historical_without_export,wall,8.82,terminal transcript
+historical_without_export,user_cpu,8.32,terminal transcript
+historical_without_export,system_cpu,0.22,terminal transcript
+historical_without_export,setup,0.483606,terminal transcript
+historical_without_export,snapshot,0.000134,terminal transcript
+historical_without_export,propagation,7.944268,terminal transcript
+historical_without_export,simulation_loop,7.944728,terminal transcript
+historical_without_export,final_audit,0.042472,terminal transcript
+historical_with_export,wall,9.66,terminal transcript
+historical_with_export,user_cpu,8.97,terminal transcript
+historical_with_export,system_cpu,0.24,terminal transcript
+historical_with_export,setup,0.41201,terminal transcript
+historical_with_export,snapshot,0.000104,terminal transcript
+historical_with_export,propagation,7.948324,terminal transcript
+historical_with_export,simulation_loop,7.948825,terminal transcript
+historical_with_export,final_audit,0.0425,terminal transcript
+historical_with_export,export,0.686465,terminal transcript
+sensitivity_dt15,wall,17.62,original dt15.log
+sensitivity_dt15,user_cpu,16.98,original dt15.log
+sensitivity_dt15,system_cpu,0.28,original dt15.log
+sensitivity_dt15,propagation,15.968093,original dt15.log
+sensitivity_dt15,export,0.764822,original dt15.log
+sensitivity_dt10,wall,25.35,original dt10.log
+sensitivity_dt10,user_cpu,25.03,original dt10.log
+sensitivity_dt10,system_cpu,0.23,original dt10.log
+sensitivity_dt10,propagation,24.098947,original dt10.log
+sensitivity_dt10,export,0.652384,original dt10.log

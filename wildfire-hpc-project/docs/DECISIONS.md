@@ -71,3 +71,25 @@
 | Fixed configurable timestep | Explicit physical time accumulation |
 | Timestep-boundary ignition | Preserve synchronous updates |
 | Mathematical handbook | Traceability and project understanding |
+
+## Full geographical environmental decisions — 27 December 2026
+
+| Decision | Rationale |
+|---|---|
+| Separate Int16 reader; preserve Byte input | Maintain existing behaviour and signed DEM values |
+| Reuse geographical classification | Avoid conflicting state rules |
+| Require north-up metric projected grids | Preserve physical distance assumptions |
+| Reject missing burnable elevation; neutralize missing non-burnable and excluded terrain | Avoid invalid gradients while preserving categorical barriers |
+| Separate historical environmental executable | Preserve deterministic reference |
+| Transfer environment vector by move | Avoid unnecessary large copies |
+| Interval-beginning weather snapshots | Explicit temporal integration convention |
+| Configurable integer duration and timestep | Controlled numerical comparisons |
+| Optional physical GeoTIFF output | Separate computation from disk I/O |
+| Preserve steps and seconds, negative sentinels, Float64 physical output | Traceability and numerical semantics |
+| Experimental calibration metadata | Distinguish numerical output from operational prediction |
+| Python visualization and fixed local comparison window | Preserve numerical outputs and compare identical geographical regions |
+| Compare all timestep pairs; exclude seeds from arrival discrepancy | Avoid treating finer run as ground truth or diluting propagated-cell statistics |
+| Provisional 15-second configuration | Measured numerical resolution/cost compromise |
+| Archive original and corrected growth tables | Preserve evidence and clarify seed accounting |
+| Preserve figures, logs, tables and hashes | Reproducibility and presentation evidence |
+| Separate preliminary observations from repeated benchmarks | Defensible HPC performance evaluation |

@@ -1044,3 +1044,24 @@ Next: full Nainital environmental simulation.
 
 Physical parameters and predictive arrival times
 remain uncalibrated.
+
+## 27 December 2026 — Experiment 008 technical stages completed
+
+- Added signed Int16 geographical elevation reader and full-grid environmental initializer.
+- Validated 9,288,592 DEM cells; no missing valid-domain elevations.
+- Passed 120,751,696 initialization property comparisons with zero mismatches; constructed full physical runner.
+- Repeated 9,891 Python–C++ weather comparisons with zero mismatches.
+- Evaluated 291,334,292 weather samples and 2,622,008,628 finiteness checks; no invalid humidity or wind magnitude tolerance failures.
+- Integrated historical weather, ignition, terrain and fuel into the sequential environmental driver.
+- First physical update reached 18 new cells; completed 1800-second historical simulation.
+- At dt30, 26,880 final reached cells, 7.944268 s propagation without export, 8.82 s wall time.
+- Added physical arrival-seconds GeoTIFF output; all three runs passed 111,463,104 read-back comparisons in total.
+- Generated five geographical/quantitative figures and four sensitivity figures.
+- Compared dt30/dt15/dt10: 26,880 / 28,744 / 29,449 reached cells; 15 vs 10 s IoU 0.975590712 and arrival MAE 20.963086 s.
+- Archived 22 evidence files (nine figures, six CSVs, two original logs, five provenance JSON files).
+- Extended mathematical handbook to 54 sections and added experiment report, benchmarking and validation documentation.
+- Preserved the deterministic reference and GDAL-independent core.
+
+Status: Experiment 008 technical stages and numerical sensitivity completed. Final repository regression, evidence verification, staging, commit and push pending. Latest reported geographical/standard CTest suites: 13/13 and 10/10.
+
+Next: OpenMP shared-memory parallelization against the sequential baseline, with full-array equivalence. Scientific convergence, historical predictive calibration, operational warning and formal parallel benchmarks remain outstanding.

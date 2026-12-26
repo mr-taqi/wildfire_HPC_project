@@ -887,6 +887,751 @@ void test_initialization_invalid_storage() {
         << "[PASS] Invalid raster storage rejected\n";
 }
 
+
+const std::array<std::int16_t, 12> elevation_values = {
+    210, 850, 1200, 2632,
+    -15, 0, 256, 32767,
+    -9999, -32768, 1800, 450
+};
+
+void requireInt16(bool condition, const char* message) {
+    if (!condition) {
+        throw std::runtime_error(message);
+    }
+}
+
+template <typename Function>
+void expectInt16RuntimeError(Function function) {
+    bool caught = false;
+
+    try {
+        function();
+    } catch (const std::runtime_error&) {
+        caught = true;
+    }
+
+    requireInt16(caught, "Expected runtime_error");
+}
+
+void writeElevationFixture(
+    const std::string& path,
+    bool assign_nodata
+) {
+    const auto closer = [](GDALDataset* ds) {
+        if (ds != nullptr) {
+            GDALClose(ds);
+        }
+    };
+
+    std::unique_ptr<GDALDataset, decltype(closer)>
+        dataset(
+            static_cast<GDALDataset*>(
+                GDALOpen(path.c_str(), GA_Update)
+            ),
+            closer
+        );
+
+    requireInt16(
+        dataset != nullptr,
+        "Cannot open elevation fixture"
+    );
+
+    auto* band = dataset->GetRasterBand(1);
+
+    requireInt16(
+        band != nullptr,
+        "Cannot access elevation band"
+    );
+
+    if (assign_nodata) {
+        requireInt16(
+            band->SetNoDataValue(-9999.0) == CE_None,
+            "Cannot assign elevation NoData"
+        );
+    }
+
+    auto pixels = elevation_values;
+
+    const auto status = band->RasterIO(
+        GF_Write,
+        0, 0,
+        4, 3,
+        pixels.data(),
+        4, 3,
+        GDT_Int16,
+        0, 0
+    );
+
+    requireInt16(
+        status == CE_None,
+        "Cannot write elevation values"
+    );
+}
+
+void test_int16_pixel_values() {
+    RasterFixture fixture(
+        "int16_pixels",
+        false,
+        GDT_Int16
+    );
+
+    writeElevationFixture(fixture.path(), true);
+
+    const auto raster =
+        wildfire::readInt16Raster(fixture.path());
+
+    requireInt16(
+        raster.metadata.rows == 3,
+        "Incorrect elevation row count"
+    );
+
+    requireInt16(
+        raster.metadata.cols == 4,
+        "Incorrect elevation column count"
+    );
+
+    requireInt16(
+        raster.values.size() == elevation_values.size(),
+        "Incorrect elevation storage size"
+    );
+
+    for (std::size_t i = 0;
+         i < elevation_values.size(); ++i) {
+        requireInt16(
+            raster.values[i] == elevation_values[i],
+            "Elevation pixel mismatch"
+        );
+    }
+
+    std::cout
+        << "[PASS] Int16 signed values and storage limits\n";
+}
+
+void test_int16_coordinate_access() {
+    RasterFixture fixture(
+        "int16_coordinates",
+        false,
+        GDT_Int16
+    );
+
+    writeElevationFixture(fixture.path(), true);
+
+    const auto raster =
+        wildfire::readInt16Raster(fixture.path());
+
+    for (std::ptrdiff_t row = 0; row < 3; ++row) {
+        for (std::ptrdiff_t col = 0; col < 4; ++col) {
+            const auto index =
+                static_cast<std::size_t>(row * 4 + col);
+
+            requireInt16(
+                raster.at(row, col) == elevation_values[index],
+                "Incorrect Int16 coordinate access"
+            );
+        }
+    }
+
+    const int invalid[][2] = {
+        {-1, 0},
+        {0, -1},
+        {3, 0},
+        {0, 4}
+    };
+
+    for (const auto& position : invalid) {
+        bool caught = false;
+
+        try {
+            raster.at(position[0], position[1]);
+        } catch (const std::out_of_range&) {
+            caught = true;
+        }
+
+        requireInt16(
+            caught,
+            "Invalid elevation coordinate accepted"
+        );
+    }
+
+    std::cout
+        << "[PASS] Int16 coordinate access and bounds\n";
+}
+
+void test_int16_nodata() {
+    RasterFixture assigned(
+        "int16_nodata_assigned",
+        false,
+        GDT_Int16
+    );
+
+    RasterFixture unassigned(
+        "int16_nodata_unassigned",
+        false,
+        GDT_Int16
+    );
+
+    writeElevationFixture(assigned.path(), true);
+    writeElevationFixture(unassigned.path(), false);
+
+    const auto a =
+        wildfire::readInt16Raster(assigned.path());
+
+    const auto b =
+        wildfire::readInt16Raster(unassigned.path());
+
+    requireInt16(
+        a.metadata.nodata.has_value(),
+        "Missing elevation NoData metadata"
+    );
+
+    requireInt16(
+        a.metadata.nodata.value() == -9999.0,
+        "Incorrect elevation NoData metadata"
+    );
+
+    requireInt16(
+        !b.metadata.nodata.has_value(),
+        "Unexpected elevation NoData metadata"
+    );
+
+    requireInt16(
+        a.at(2, 0) == -9999 && b.at(2, 0) == -9999,
+        "Elevation NoData pixel modified"
+    );
+
+    requireInt16(
+        a.at(1, 1) == 0,
+        "Valid zero elevation modified"
+    );
+
+    std::cout
+        << "[PASS] Int16 NoData and valid zero preserved\n";
+}
+
+void test_int16_metadata_alignment() {
+    RasterFixture elevation(
+        "int16_metadata",
+        false,
+        GDT_Int16
+    );
+
+    RasterFixture fuel("int16_reference_fuel");
+
+    writeElevationFixture(elevation.path(), true);
+
+    const auto dem =
+        wildfire::readInt16Raster(elevation.path());
+
+    const auto reference =
+        readByteRaster(fuel.path());
+
+    requireInt16(
+        dem.metadata.geotransform == expected_transform,
+        "Incorrect elevation geotransform"
+    );
+
+    validateRasterAlignment(
+        reference.metadata,
+        dem.metadata
+    );
+
+    auto misaligned = dem.metadata;
+    misaligned.geotransform[0] += 30.0;
+
+    expectInt16RuntimeError([&] {
+        validateRasterAlignment(
+            reference.metadata,
+            misaligned
+        );
+    });
+
+    std::cout
+        << "[PASS] Int16 metadata and cross-type alignment\n";
+}
+
+void test_int16_invalid_inputs() {
+    RasterFixture byte_fixture(
+        "int16_reject_byte"
+    );
+
+    RasterFixture float_fixture(
+        "int16_reject_float",
+        false,
+        GDT_Float32
+    );
+
+    RasterFixture unsigned_fixture(
+        "int16_reject_uint16",
+        false,
+        GDT_UInt16
+    );
+
+    RasterFixture multiband_fixture(
+        "int16_reject_multiband",
+        false,
+        GDT_Int16,
+        2
+    );
+
+    RasterFixture no_transform(
+        "int16_reject_no_transform",
+        false,
+        GDT_Int16,
+        1,
+        false
+    );
+
+    RasterFixture no_projection(
+        "int16_reject_no_projection",
+        false,
+        GDT_Int16,
+        1,
+        true,
+        false
+    );
+
+    for (const auto* fixture : {
+        &byte_fixture,
+        &float_fixture,
+        &unsigned_fixture,
+        &multiband_fixture,
+        &no_transform,
+        &no_projection
+    }) {
+        expectInt16RuntimeError([&] {
+            wildfire::readInt16Raster(fixture->path());
+        });
+    }
+
+    expectInt16RuntimeError([] {
+        wildfire::readInt16Raster(
+            "/vsimem/nonexistent_elevation.tif"
+        );
+    });
+
+    std::cout
+        << "[PASS] Int16 invalid raster inputs rejected\n";
+}
+
+void test_byte_reader_rejects_int16() {
+    RasterFixture elevation(
+        "byte_reject_int16",
+        false,
+        GDT_Int16
+    );
+
+    expectInt16RuntimeError([&] {
+        readByteRaster(elevation.path());
+    });
+
+    std::cout
+        << "[PASS] Original Byte reader rejects Int16\n";
+}
+
+
+wildfire::Int16Raster makeElevationRaster(
+    const ByteRaster& fuel
+) {
+
+    wildfire::Int16Raster elevation;
+
+    elevation.metadata = fuel.metadata;
+
+    elevation.metadata.nodata = -9999.0;
+
+    elevation.values = {
+        210, 850, 1200, -9999,
+        -9999, 0, -15, -9999,
+        2632, 450, 1800, -9999
+    };
+
+    return elevation;
+}
+
+void test_environmental_initialization_values() {
+
+    using wildfire::CellState;
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    const auto elevation = makeElevationRaster(fuel);
+
+    const auto result =
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+
+    requireInt16(
+        result.environment.size() == 12,
+        "Incorrect environmental cell count"
+    );
+
+    requireInt16(
+        result.pixel_width == 30.0 &&
+        result.pixel_height == 30.0,
+        "Incorrect physical pixel dimensions"
+    );
+
+    requireInt16(
+        result.fire.timestep() == 0,
+        "Incorrect initial fire timestep"
+    );
+
+    const auto reference =
+        wildfire::initializeGeographicalFireState(
+            fuel,
+            domain
+        );
+
+    std::size_t burnable = 0;
+    std::size_t nonburnable = 0;
+    std::size_t excluded = 0;
+
+    for (std::size_t i = 0; i < 12; ++i) {
+
+        const auto row =
+            static_cast<std::ptrdiff_t>(i / 4);
+
+        const auto col =
+            static_cast<std::ptrdiff_t>(i % 4);
+
+        const auto state =
+            result.fire.current().at(row, col);
+
+        requireInt16(
+            state == reference.current().at(row, col),
+            "Environmental fire state differs from reference"
+        );
+
+        requireInt16(
+            result.fire.next().at(row, col) == state,
+            "Incorrect next-buffer initialization"
+        );
+
+        requireInt16(
+            result.fire.arrivalAt(row, col) ==
+                reference.arrivalAt(row, col),
+            "Incorrect initial arrival sentinel"
+        );
+
+        const auto& cell = result.environment[i];
+
+        if (state == CellState::Excluded) {
+
+            ++excluded;
+
+            requireInt16(
+                cell.elevation_m == 0.0 &&
+                cell.fuel == 0,
+                "Excluded environment is not neutral"
+            );
+
+            continue;
+        }
+
+        requireInt16(
+            cell.fuel == fuel.values[i],
+            "Incorrect environmental fuel assignment"
+        );
+
+        if (state == CellState::Unburned) {
+
+            ++burnable;
+
+            requireInt16(
+                cell.elevation_m == elevation.values[i],
+                "Incorrect burnable elevation assignment"
+            );
+
+        } else {
+
+            ++nonburnable;
+
+            const double expected =
+                elevation.values[i] == -9999
+                ? 0.0
+                : elevation.values[i];
+
+            requireInt16(
+                cell.elevation_m == expected,
+                "Incorrect nonburnable elevation assignment"
+            );
+        }
+    }
+
+    requireInt16(
+        burnable == 7 &&
+        nonburnable == 2 &&
+        excluded == 3,
+        "Incorrect environmental cell accounting"
+    );
+
+    std::cout
+        << "[PASS] Environmental values and fire state equivalence\n";
+}
+
+void test_environmental_initialization_missing_elevation() {
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    auto elevation = makeElevationRaster(fuel);
+
+    elevation.values[0] = -9999;
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    std::cout
+        << "[PASS] Missing burnable elevation rejected\n";
+}
+
+void test_environmental_initialization_invalid_storage() {
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    auto elevation = makeElevationRaster(fuel);
+
+    elevation.values.pop_back();
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    elevation = makeElevationRaster(fuel);
+
+    elevation.values.push_back(100);
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    std::cout
+        << "[PASS] Invalid environmental storage rejected\n";
+}
+
+void test_environmental_initialization_alignment() {
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    auto elevation = makeElevationRaster(fuel);
+
+    elevation.metadata.geotransform[0] += 30.0;
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    std::cout
+        << "[PASS] Misaligned elevation rejected\n";
+}
+
+void test_environmental_initialization_nodata_metadata() {
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    auto elevation = makeElevationRaster(fuel);
+
+    const double invalid[] = {
+        0.5,
+        -40000.0,
+        40000.0,
+        std::numeric_limits<double>::quiet_NaN(),
+        std::numeric_limits<double>::infinity()
+    };
+
+    for (const auto value : invalid) {
+
+        elevation.metadata.nodata = value;
+
+        expectInt16RuntimeError([&] {
+
+            wildfire::initializeGeographicalEnvironment(
+                fuel,
+                domain,
+                elevation
+            );
+        });
+    }
+
+    elevation = makeElevationRaster(fuel);
+
+    elevation.metadata.nodata.reset();
+
+    const auto result =
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+
+    requireInt16(
+        result.environment[4].elevation_m == -9999.0,
+        "Unassigned NoData sentinel incorrectly replaced"
+    );
+
+    std::cout
+        << "[PASS] Environmental NoData metadata validation\n";
+}
+
+void test_environmental_initialization_geometry() {
+
+    auto fuel = makeFuelRaster();
+
+    auto domain = makeDomainRaster(fuel);
+
+    auto elevation = makeElevationRaster(fuel);
+
+    // Rotate all three rasters equally.
+    // Alignment succeeds but physical geometry must fail.
+
+    fuel.metadata.geotransform[2] = 1.0;
+    domain.metadata.geotransform[2] = 1.0;
+    elevation.metadata.geotransform[2] = 1.0;
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    fuel = makeFuelRaster();
+    domain = makeDomainRaster(fuel);
+    elevation = makeElevationRaster(fuel);
+
+    fuel.metadata.geotransform[5] = 30.0;
+    domain.metadata.geotransform[5] = 30.0;
+    elevation.metadata.geotransform[5] = 30.0;
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    fuel = makeFuelRaster();
+    domain = makeDomainRaster(fuel);
+    elevation = makeElevationRaster(fuel);
+
+    fuel.metadata.projection_wkt = "EPSG:4326";
+    domain.metadata.projection_wkt = "EPSG:4326";
+    elevation.metadata.projection_wkt = "EPSG:4326";
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    fuel.metadata.projection_wkt = "EPSG:2263";
+    domain.metadata.projection_wkt = "EPSG:2263";
+    elevation.metadata.projection_wkt = "EPSG:2263";
+
+    expectInt16RuntimeError([&] {
+
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+    });
+
+    std::cout
+        << "[PASS] Invalid physical raster geometry rejected\n";
+}
+
+void test_environmental_initialization_runner_compatibility() {
+
+    const auto fuel = makeFuelRaster();
+
+    const auto domain = makeDomainRaster(fuel);
+
+    const auto elevation = makeElevationRaster(fuel);
+
+    const auto result =
+        wildfire::initializeGeographicalEnvironment(
+            fuel,
+            domain,
+            elevation
+        );
+
+    wildfire::EnvironmentalRunner runner(
+        3,
+        4,
+        result.pixel_width,
+        result.pixel_height,
+        30.0,
+        result.environment,
+        wildfire::SpreadParameters{}
+    );
+
+    requireInt16(
+        runner.timestepSeconds() == 30.0,
+        "Incorrect physical runner timestep"
+    );
+
+    requireInt16(
+        runner.elapsedSeconds() == 0.0,
+        "Incorrect initial elapsed time"
+    );
+
+    for (std::size_t i = 0; i < 12; ++i) {
+
+        for (std::size_t direction = 0;
+             direction < 8; ++direction) {
+
+            requireInt16(
+                runner.progressAt(i, direction) == 0.0,
+                "Incorrect initial edge progress"
+            );
+        }
+    }
+
+    std::cout
+        << "[PASS] Geographical environment compatible with physical runner\n";
+}
+
 } // namespace
 
 int main() {
@@ -923,6 +1668,23 @@ int main() {
     test_complete_geographical_initialization();
     test_initialization_invalid_metadata();
     test_initialization_invalid_storage();
+
+    test_int16_pixel_values();
+    test_int16_coordinate_access();
+    test_int16_nodata();
+    test_int16_metadata_alignment();
+    test_int16_invalid_inputs();
+    test_byte_reader_rejects_int16();
+
+    test_environmental_initialization_values();
+    test_environmental_initialization_missing_elevation();
+    test_environmental_initialization_invalid_storage();
+    test_environmental_initialization_alignment();
+    test_environmental_initialization_nodata_metadata();
+    test_environmental_initialization_geometry();
+    test_environmental_initialization_runner_compatibility();
+
+
 
     std::cout
         << "\nALL GEOGRAPHICAL RASTER TESTS PASSED\n";

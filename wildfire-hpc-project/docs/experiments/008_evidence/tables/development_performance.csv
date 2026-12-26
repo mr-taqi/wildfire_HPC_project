@@ -1,0 +1,10 @@
+experiment,timestep_seconds,physical_window_seconds,propagation_updates,wall_seconds,propagation_seconds,export_seconds,peak_rss_bytes,peak_footprint_bytes,evidence_source
+dem_full_grid,,,,0.88,,,103514112,71893664,Development terminal transcript
+environment_initialization,,,,1.23,,,891437056,871302368,Development terminal transcript
+weather_reference_validation,,,,,,,,,9891 reference comparisons
+weather_full_domain,30,1800,,6.63,,,165937152,134316752,291334292 weather samples
+physical_smoke_test,30,30,1,1.32,0.140048,,985366528,971900248,Development terminal transcript
+historical_without_export,30,1800,60,8.82,7.944268,,987004928,971818328,Development terminal transcript
+historical_with_export,30,1800,60,9.66,7.948324,0.686465,1031487488,1282688536,Development terminal transcript
+sensitivity_dt15,15,1800,120,17.62,15.968093,0.764822,990183424,1283360280,Original dt15.log
+sensitivity_dt10,10,1800,180,25.35,24.098947,0.652384,811810816,1282737688,Original dt10.log
