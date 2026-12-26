@@ -1002,3 +1002,27 @@ Next: Historical ERA5 weather acquisition and
 environmental fire-spread modelling.
 
 Physical timestep duration remains uncalibrated.
+
+## 26 December 2026 - Experiment 005 completed
+
+- Acquired April and May ERA5 historical datasets.
+- Validated 384 hourly timestamps.
+- Verified 73728 original weather values.
+- Generated 18432 standardized weather samples.
+- Implemented spatial and temporal interpolation.
+- Mapped 4775972 valid geographical cells.
+- Implemented projected wind rotation.
+- Generated a portable 100888344-byte weather binary.
+- Verified all 11 binary sections exactly.
+- Implemented GDAL-independent C++ WeatherData.
+- Passed all four build configurations.
+- Passed 36/36 CTest suite executions.
+- Passed 35/35 detailed C++ weather checks.
+- Completed 19782 Python-C++ numerical comparisons.
+- Observed zero numerical mismatches.
+- Maximum numerical discrepancy: 5.258016244625e-13.
+- Preserved the original propagation engine.
+
+Next: Environment-dependent propagation modelling.
+
+Physical simulation timestep remains uncalibrated.

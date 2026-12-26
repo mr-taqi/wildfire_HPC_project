@@ -143,3 +143,25 @@ Raster output is excluded from propagation timing.
 
 The visualization script reconstructs cumulative
 fire progression from persistent arrival records.
+
+## Historical weather integration - Experiment 005
+
+ERA5 NetCDF
+    -> Python validation and preprocessing
+    -> native hourly weather arrays
+    -> precomputed geographical mapping
+    -> portable versioned weather binary
+    -> C++ WeatherData
+    -> immutable weather snapshot during evaluation
+    -> local cell weather
+
+WeatherData belongs to wildfire_core and requires
+no GDAL dependency.
+
+Temporal interpolation is performed before spatial
+interpolation.
+
+The original weather components are interpolated
+before calculating nonlinear derived quantities.
+
+The existing deterministic SpreadModel is unchanged.

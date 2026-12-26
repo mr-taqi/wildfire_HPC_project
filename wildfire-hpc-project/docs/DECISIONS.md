@@ -37,3 +37,20 @@
 | Local progression figures | Improve visual interpretation without altering simulation physics. |
 | Track selected figures and manifests | Preserve reproducible presentation evidence. |
 | Ignore generated GeoTIFFs | Avoid committing regenerable raster datasets. |
+
+## Historical weather decisions - 26 December 2026
+
+| Decision | Rationale |
+|---|---|
+| ERA5 hourly single-level reanalysis | Historical atmospheric coverage. |
+| Four original weather variables | Initial environmental data contract. |
+| Native weather resolution retained | Avoid expanded hourly raster storage. |
+| Bilinear spatial interpolation | Continuous interpolation of native fields. |
+| Linear temporal interpolation | Weather access between recorded hours. |
+| Interpolate original components first | Avoid circular-angle and nonlinear interpolation errors. |
+| Precomputed geographical mapping | Avoid repeated coordinate transformations. |
+| Float32 mapping and Float64 arithmetic | Balance storage and numerical consistency. |
+| Little-endian versioned binary | Portable lightweight C++ input. |
+| Separate native weather snapshot | Avoid repeated temporal calculations per cell. |
+| Reject out-of-coverage queries | Avoid silent weather extrapolation. |
+| Preserve deterministic reference | Maintain regression and correctness baseline. |

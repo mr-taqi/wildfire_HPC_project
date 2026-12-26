@@ -257,3 +257,29 @@ if(WILDFIRE_ENABLE_GDAL)
     endif()
 
 endif()
+
+
+# --------------------------------------------------
+# Environmental weather integration
+# --------------------------------------------------
+
+target_sources(wildfire_core PRIVATE
+    src/WeatherData.cpp
+)
+
+if(BUILD_TESTING)
+    add_wildfire_test(test_weather_data)
+endif()
+
+add_executable(wildfire_weather_validate
+    src/weather_validate_main.cpp
+)
+
+target_link_libraries(
+    wildfire_weather_validate PRIVATE
+    wildfire_core
+)
+
+enable_project_warnings(
+    wildfire_weather_validate
+)

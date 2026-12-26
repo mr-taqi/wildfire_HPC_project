@@ -86,3 +86,29 @@ discrete arrival colours, scale bars and coordinates.
 
 Terrain visualization does not modify propagation
 physics or establish physical spread rates.
+
+## Weather methodology - Experiment 005
+
+Acquire hourly ERA5 single-level reanalysis over
+a buffered geographical extent.
+
+Validate timestamps, axes, variable units, finite
+values and source provenance.
+
+Use bilinear spatial and linear temporal
+interpolation without extrapolation.
+
+Transform simulation cell centres from projected
+UTM to geographical coordinates.
+
+Precompute interpolation fractions and projected
+wind rotation for each valid domain cell.
+
+Calculate derived meteorological quantities after
+interpolation of original weather components.
+
+Compare the C++ implementation against controlled
+fixtures and the Python historical reference.
+
+Weather interpolation is numerical estimation,
+not fine-resolution observational downscaling.
