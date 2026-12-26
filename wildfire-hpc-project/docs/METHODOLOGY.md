@@ -112,3 +112,21 @@ fixtures and the Python historical reference.
 
 Weather interpolation is numerical estimation,
 not fine-resolution observational downscaling.
+
+## Environmental propagation methodology
+
+The experimental directional rate uses fuel, wind projection,
+elevation gradient and atmospheric humidity factors.
+
+Cardinal spread is allowed between valid burnable cells.
+Diagonal spread requires wind eligibility and clear corners.
+
+Physical travel progress is accumulated independently for
+each incoming edge.
+
+The simulation preserves synchronous updates and records
+first arrival at timestep boundaries.
+
+Parameters remain experimental and require calibration.
+
+See [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md).

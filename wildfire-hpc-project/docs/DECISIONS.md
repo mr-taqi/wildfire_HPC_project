@@ -54,3 +54,20 @@
 | Separate native weather snapshot | Avoid repeated temporal calculations per cell. |
 | Reject out-of-coverage queries | Avoid silent weather extrapolation. |
 | Preserve deterministic reference | Maintain regression and correctness baseline. |
+
+## Environmental propagation decisions - 26 December 2026
+
+| Decision | Rationale |
+|---|---|
+| Separate environmental spread module | Independent rate validation |
+| Preserve original baseline | Regression reference |
+| Receiving-cell fuel and weather | Consistent target-centred evaluation |
+| Directional elevation gradient | Direct terrain influence |
+| Wind-eligible diagonals | Preserve four-neighbour calm baseline |
+| No diagonal corner-cutting | Respect barriers |
+| Independent incoming-edge progress | Prevent premature combined ignition |
+| Pause temporarily ineligible diagonals | Retain accumulated travel |
+| Persistent burning | Initial experimental simplification |
+| Fixed configurable timestep | Explicit physical time accumulation |
+| Timestep-boundary ignition | Preserve synchronous updates |
+| Mathematical handbook | Traceability and project understanding |

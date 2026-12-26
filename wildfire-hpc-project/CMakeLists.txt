@@ -283,3 +283,29 @@ target_link_libraries(
 enable_project_warnings(
     wildfire_weather_validate
 )
+
+
+# --------------------------------------------------
+# Environmental spread-rate model
+# --------------------------------------------------
+
+target_sources(wildfire_core PRIVATE
+    src/EnvironmentalSpread.cpp
+)
+
+if(BUILD_TESTING)
+    add_wildfire_test(test_environmental_spread)
+endif()
+
+
+# --------------------------------------------------
+# Environmental physical propagation
+# --------------------------------------------------
+
+target_sources(wildfire_core PRIVATE
+    src/EnvironmentalRunner.cpp
+)
+
+if(BUILD_TESTING)
+    add_wildfire_test(test_environmental_runner)
+endif()

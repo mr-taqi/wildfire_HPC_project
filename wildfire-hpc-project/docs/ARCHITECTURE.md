@@ -165,3 +165,21 @@ The original weather components are interpolated
 before calculating nonlinear derived quantities.
 
 The existing deterministic SpreadModel is unchanged.
+
+## Environmental propagation - Experiments 006 and 007
+
+The computational core now contains separate modules:
+
+- WeatherData: historical local environmental weather.
+- EnvironmentalSpread: directional rate and eligibility.
+- EnvironmentalRunner: physical edge progress and
+  synchronous ignition updates.
+- FireState: persistent first-arrival timestep tracking.
+
+The original deterministic SpreadModel remains unchanged.
+
+The environmental runner uses target-centred traversal.
+Each target owns eight incoming-edge progress values.
+
+See [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md)
+for equations, numerical examples and implementation details.

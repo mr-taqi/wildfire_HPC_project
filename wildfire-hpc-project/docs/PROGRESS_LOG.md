@@ -1026,3 +1026,21 @@ Physical timestep duration remains uncalibrated.
 Next: Environment-dependent propagation modelling.
 
 Physical simulation timestep remains uncalibrated.
+
+## 26 December 2026 - Experiments 006 and 007 completed
+
+- Implemented environmental spread-rate calculations.
+- Passed 40 controlled environmental checks.
+- Implemented physical directed-edge accumulation.
+- Passed 34 controlled propagation checks.
+- Passed all 44 CTest suite executions.
+- Preserved the original deterministic engine.
+- Verified wind-dependent diagonal eligibility.
+- Verified barrier and corner-cutting prevention.
+- Verified persistent modelled arrival times.
+- Created the project mathematical foundations handbook.
+
+Next: full Nainital environmental simulation.
+
+Physical parameters and predictive arrival times
+remain uncalibrated.
