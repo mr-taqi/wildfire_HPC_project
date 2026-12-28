@@ -38,3 +38,6 @@ __pycache__/
 
 # Generated geographical simulation outputs
 /results/geospatial/
+
+# MPI development build
+/build-mpi/

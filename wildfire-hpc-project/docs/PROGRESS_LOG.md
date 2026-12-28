@@ -1082,3 +1082,34 @@ Next: OpenMP shared-memory parallelization against the sequential baseline, with
 - Extended mathematical foundations through Section 68.
 
 Next: MPI distributed-memory implementation.
+
+## 2026-12-28 - Experiment 010 MPI completed
+
+- Implemented distributed row decomposition and halo exchange.
+- Preserved the original computational engine.
+- Implemented the distributed environmental runner.
+- Integrated portable geographical input and distributed MPI-IO.
+- Validated 30, 15 and 10-second historical simulations.
+- Completed 966,013,568 repeated geographical comparisons.
+- Observed zero geographical mismatches.
+- Reconstructed and validated all 52 GeoTIFF products.
+- Deployed the native MPI application to PARAM Rudra.
+- Verified cross-platform geographical output checksums.
+- Resolved training QoS and compute-node measurement limitations.
+- Completed 60 formal strong and weak scaling executions.
+- Achieved 2.9103x best median propagation speedup.
+- Achieved 72.76 percent four-rank parallel efficiency.
+- Achieved 94.44 percent four-rank two-node weak scaling efficiency.
+- Generated nine performance figures in PNG and SVG formats.
+- Archived experimental evidence and statistical summaries.
+- Extended the mathematical foundations handbook.
+- Passed 24/24 MPI/GDAL regression tests.
+- Passed 25/25 combined CPU/GDAL regression tests.
+
+Computational implementation and formal performance evaluation
+are complete within the authorized resource limits.
+
+Next: CUDA GPU allocation verification and independent
+GPU execution implementation.
+
+Physical model calibration remains experimental.

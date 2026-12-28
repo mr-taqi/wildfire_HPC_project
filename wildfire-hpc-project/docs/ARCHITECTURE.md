@@ -229,3 +229,57 @@ competing writes. Integer reduction combines ignition counts.
 Sequential execution remains the default.
 
 See [Experiment 009](experiments/009_openmp_environmental_simulation.md).
+
+## Experiment 010 - Distributed-memory architecture
+
+    Geographical inputs and historical ignitions
+                         |
+              Portable grid exporter
+                         |
+             WFGRID01 + weather binary
+                         |
+                Row decomposition
+                         |
+          +--------------+--------------+
+          |              |              |
+       Rank 0   <-->   Rank 1   <-->   Rank P-1
+          |              |              |
+           Local environmental propagation
+           Local current and next state buffers
+           Local arrival and directional progress
+                         |
+             Collective validation and counts
+                         |
+                 Distributed MPI-IO
+                         |
+              Raw geographical arrays
+                         |
+                GeoTIFF reconstruction
+
+The wildfire_mpi library extends the existing GDAL-independent
+computational core.
+
+DomainDecomposition determines balanced contiguous row ownership.
+
+HaloExchange transfers upper and lower boundary rows using
+blocking MPI_Sendrecv operations.
+
+MPIEnvironmentalRunner preserves synchronous updates and reuses
+the existing EnvironmentalSpread model.
+
+Static fuel and elevation halos are initialized once.
+Dynamic fire-state halos are exchanged every timestep.
+
+Historical weather data remains replicated across ranks.
+Global cell indices ensure consistent weather sampling.
+
+Collective MPI-IO writes disjoint output segments without
+gathering the complete grid on rank zero.
+
+The combined Sequential/OpenMP/MPI/GDAL configuration passed
+25/25 regression tests.
+
+This section supersedes earlier architecture status statements
+describing OpenMP or MPI as pending.
+
+CUDA will be developed as an independent optional backend.

@@ -113,3 +113,29 @@ Preserve Experiment 008 geographical outputs.
 
 Proceed to MPI instead of adding unnecessary optimization
 complexity to the validated OpenMP baseline.
+
+## Experiment 010 - MPI decisions
+
+| Decision | Rationale |
+|---|---|
+| Contiguous row decomposition | Balanced ownership and adjacent-rank communication |
+| Blocking MPI_Sendrecv | Straightforward validated boundary exchange |
+| Static fuel and elevation halos | Avoid redundant static communication |
+| Dynamic fire-state halos | Preserve synchronous propagation |
+| Reuse EnvironmentalSpread | Preserve existing physical formulas |
+| Replicated weather mapping | Preserve validated global-index sampling |
+| Portable geographical binary | GDAL-independent cluster execution |
+| Collective MPI-IO | Avoid centralized output gathering |
+| Separate GeoTIFF reconstruction | Preserve geographical output contract |
+| Controlled TCP transport | Verified two-node execution |
+| Four-CPU formal experiments | Respect training QoS restrictions |
+| Python wait4 memory measurement | GNU time absent on compute nodes |
+| Five measured repetitions | Resource-conscious experiment |
+| Median propagation runtime | Consistent scaling reference |
+| Isolated synthetic weak scaling tiles | Equivalent local computational workloads |
+| Preserve raw evidence privately | Avoid unnecessary infrastructure disclosure |
+| Independent CUDA backend | Preserve validated CPU implementations |
+
+Communication optimization, distributed weather storage,
+hybrid MPI/OpenMP execution and larger-scale testing remain
+possible future improvements, not current requirements.

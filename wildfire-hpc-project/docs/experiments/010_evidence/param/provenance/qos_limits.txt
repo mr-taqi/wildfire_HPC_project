@@ -1,0 +1,2 @@
+Name|MaxTRESPU|MaxWall
+training|cpu=4,gres/gpu=1,node=2|00:15:00

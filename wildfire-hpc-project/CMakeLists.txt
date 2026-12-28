@@ -388,3 +388,289 @@ if(WILDFIRE_ENABLE_OPENMP)
     endif()
 
 endif()
+
+
+# --------------------------------------------------
+# Optional MPI distributed-memory propagation
+# --------------------------------------------------
+
+option(
+    WILDFIRE_ENABLE_MPI
+    "Enable MPI distributed-memory propagation"
+    OFF
+)
+
+if(WILDFIRE_ENABLE_MPI)
+
+    find_package(MPI REQUIRED COMPONENTS CXX)
+
+    add_library(wildfire_mpi STATIC
+
+        src/DomainDecomposition.cpp
+
+    )
+
+    target_link_libraries(wildfire_mpi PUBLIC
+
+        wildfire_core
+
+        MPI::MPI_CXX
+
+    )
+
+    target_compile_definitions(wildfire_mpi PUBLIC
+
+        WILDFIRE_HAS_MPI=1
+
+    )
+
+    enable_project_warnings(wildfire_mpi)
+
+    if(BUILD_TESTING)
+
+        add_executable(test_domain_decomposition
+
+            tests/test_domain_decomposition.cpp
+
+        )
+
+        target_link_libraries(
+            test_domain_decomposition PRIVATE
+            wildfire_mpi
+        )
+
+        enable_project_warnings(
+            test_domain_decomposition
+        )
+
+        add_test(
+            NAME test_domain_decomposition
+            COMMAND test_domain_decomposition
+        )
+
+    endif()
+
+endif()
+
+
+# --------------------------------------------------
+# MPI halo exchange integration
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_MPI)
+
+    target_sources(wildfire_mpi PRIVATE
+
+        src/HaloExchange.cpp
+
+    )
+
+    # Use the standard MPI C API from C++.
+    # Avoid deprecated MPI C++ bindings.
+
+    target_compile_definitions(wildfire_mpi PUBLIC
+
+        OMPI_SKIP_MPICXX=1
+        MPICH_SKIP_MPICXX=1
+
+    )
+
+    if(BUILD_TESTING)
+
+        add_executable(test_halo_exchange
+
+            tests/test_halo_exchange.cpp
+
+        )
+
+        target_link_libraries(
+
+            test_halo_exchange PRIVATE
+
+            wildfire_mpi
+
+        )
+
+        enable_project_warnings(
+            test_halo_exchange
+        )
+
+        foreach(ranks IN ITEMS 1 2 3 4 8)
+
+            add_test(
+
+                NAME test_halo_exchange_${ranks}
+
+                COMMAND
+
+                    ${MPIEXEC_EXECUTABLE}
+
+                    ${MPIEXEC_NUMPROC_FLAG} ${ranks}
+
+                    ${MPIEXEC_PREFLAGS}
+
+                    $<TARGET_FILE:test_halo_exchange>
+
+                    ${MPIEXEC_POSTFLAGS}
+
+            )
+
+            set_tests_properties(
+
+                test_halo_exchange_${ranks}
+
+                PROPERTIES
+
+                    TIMEOUT 60
+
+                    PROCESSORS ${ranks}
+
+            )
+
+        endforeach()
+
+    endif()
+
+endif()
+
+
+# --------------------------------------------------
+# MPI environmental runner integration
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_MPI)
+
+    target_sources(wildfire_mpi PRIVATE
+        src/MPIEnvironmentalRunner.cpp
+    )
+
+endif()
+
+
+# --------------------------------------------------
+# MPI environmental equivalence testing
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_MPI AND BUILD_TESTING)
+
+    add_executable(test_environmental_mpi
+
+        tests/test_environmental_mpi.cpp
+
+    )
+
+    target_link_libraries(
+
+        test_environmental_mpi PRIVATE
+
+        wildfire_mpi
+
+    )
+
+    enable_project_warnings(test_environmental_mpi)
+
+    foreach(ranks IN ITEMS 1 2 3 4 8)
+
+        add_test(
+
+            NAME test_environmental_mpi_${ranks}
+
+            COMMAND
+
+                ${MPIEXEC_EXECUTABLE}
+
+                ${MPIEXEC_NUMPROC_FLAG} ${ranks}
+
+                ${MPIEXEC_PREFLAGS}
+
+                $<TARGET_FILE:test_environmental_mpi>
+
+                ${MPIEXEC_POSTFLAGS}
+
+        )
+
+        set_tests_properties(
+
+            test_environmental_mpi_${ranks}
+
+            PROPERTIES
+
+                TIMEOUT 120
+
+                PROCESSORS ${ranks}
+
+        )
+
+    endforeach()
+
+endif()
+
+
+# --------------------------------------------------
+# Portable geographical grid exporter
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_GDAL)
+
+    add_executable(wildfire_export_portable_grid
+
+        src/export_portable_grid_main.cpp
+
+    )
+
+    target_link_libraries(
+
+        wildfire_export_portable_grid PRIVATE
+
+        wildfire_geo
+
+    )
+
+    enable_project_warnings(
+        wildfire_export_portable_grid
+    )
+
+endif()
+
+
+# --------------------------------------------------
+# Portable MPI geographical application
+# --------------------------------------------------
+
+if(WILDFIRE_ENABLE_MPI)
+
+    add_executable(wildfire_mpi_environmental_sim
+
+        src/mpi_environmental_sim_main.cpp
+
+    )
+
+    target_link_libraries(
+
+        wildfire_mpi_environmental_sim PRIVATE
+
+        wildfire_mpi
+
+    )
+
+    enable_project_warnings(
+        wildfire_mpi_environmental_sim
+    )
+
+endif()
+
+# MPI weak scaling application
+
+if(WILDFIRE_ENABLE_MPI)
+
+    add_executable(wildfire_mpi_weak_scaling
+        src/mpi_weak_scaling_main.cpp
+    )
+
+    target_link_libraries(wildfire_mpi_weak_scaling PRIVATE
+        wildfire_mpi
+    )
+
+    enable_project_warnings(wildfire_mpi_weak_scaling)
+
+endif()

@@ -87,3 +87,35 @@ Engineering numerical correctness does not establish
 real-world predictive wildfire accuracy.
 
 See [Experiment 009](experiments/009_openmp_environmental_simulation.md).
+
+## Experiment 010 - MPI validation
+
+- Balanced domain decomposition: 8,256 configurations.
+- Halo exchange: 1, 2, 3, 4 and 8 MPI ranks.
+- Controlled environmental equivalence across MPI boundaries.
+- Collective invalid-weather rejection.
+- Persistent arrival and directional progress validation.
+- Historical geographical equivalence at 30, 15 and 10 seconds.
+- Binary comparisons: 483,006,784.
+- Reconstructed GeoTIFF comparisons: 483,006,784.
+- Total repeated geographical comparisons: 966,013,568.
+- Numerical mismatches: zero.
+- GeoTIFF products reconstructed: 52.
+- Native PARAM two-node execution: passed.
+- MacBook/PARAM output SHA-256 equivalence: passed.
+- MPI/GDAL regression: 24/24.
+- Combined OpenMP/MPI/GDAL regression: 25/25.
+- Formal PARAM benchmark numerical accounting: 60/60.
+
+These results supersede earlier pending OpenMP and MPI
+engineering validation entries.
+
+Repeated comparisons include overlapping and derived
+geographical values, not unique geographical cells.
+
+Still outstanding: CUDA numerical equivalence, independent
+observed fire extent and arrival validation, scientific spread
+calibration, uncertainty characterization and operational
+decision-support validation.
+
+See [Experiment 010](experiments/010_mpi_environmental_simulation.md).

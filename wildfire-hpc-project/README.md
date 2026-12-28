@@ -159,3 +159,104 @@ for implementation, measurements and limitations.
 
 The physical model remains experimental and is not an
 operationally validated wildfire forecasting system.
+
+## MPI distributed-memory environmental wildfire simulation
+
+Experiment 010 implements distributed-memory execution using MPI.
+
+Implemented capabilities:
+
+- Balanced contiguous row-wise domain decomposition.
+- Static fuel and elevation halo exchange.
+- Dynamic fire-state halo exchange.
+- Wind-dependent diagonal propagation across rank boundaries.
+- Synchronous state updates and persistent arrival records.
+- Historical weather sampling using global geographical indices.
+- Portable geographical binary initialization.
+- Distributed MPI-IO output.
+- Reconstruction of four geographical GeoTIFF products.
+
+### MPI build
+
+    cmake -S . -B build/mpi-release -DCMAKE_BUILD_TYPE=Release -DWILDFIRE_ENABLE_MPI=ON -DBUILD_TESTING=ON
+    cmake --build build/mpi-release
+    ctest --test-dir build/mpi-release --output-on-failure
+
+Enable WILDFIRE_ENABLE_GDAL when geographical raster initialization
+and portable grid export are required.
+
+MPI execution with prepared portable inputs does not require GDAL.
+
+### MPI geographical execution
+
+    mpirun -np 4 ./build/mpi-release/wildfire_mpi_environmental_sim grid.bin weather.bin 1714122000 1800 30 result
+
+The optional output prefix generates result_state.bin and
+result_arrival.bin.
+
+### Experiment 010 results
+
+| Metric | Result |
+|---|---:|
+| Historical geographical cells | 9,288,592 |
+| Repeated geographical comparisons | 966,013,568 |
+| Geographical mismatches | 0 |
+| Reconstructed GeoTIFFs | 52 |
+| Combined CPU regression tests | 25/25 |
+| Formal PARAM benchmark executions | 60/60 |
+| Best MPI strong scaling speedup | 2.9103x |
+| Best four-rank parallel efficiency | 72.76% |
+| Four-rank two-node weak scaling efficiency | 94.44% |
+| Propagation runtime reduction | 65.64% |
+
+Sequential, OpenMP and MPI remain separate validated
+execution implementations.
+
+Combined build support does not imply hybrid MPI/OpenMP execution.
+
+See [Experiment 010](docs/experiments/010_mpi_environmental_simulation.md),
+[Benchmarks](docs/BENCHMARKS.md),
+[Validation](docs/VALIDATION.md), and
+[Mathematical Foundations](docs/MATHEMATICAL_FOUNDATIONS.md).
+
+Earlier development status entries describe historical checkpoints.
+
+Next computational phase: CUDA acceleration.
+
+Physical wildfire spread calibration and operational early-warning
+validation remain outstanding.
+
+## Single-command local project demonstration
+
+From the project directory, activate the existing Python
+environment and execute:
+
+    python3 scripts/run_project.py
+
+The runner builds the combined CPU backends, executes the
+regression suite, verifies geographical outputs and generates
+local sequential, OpenMP, MPI and synthetic weak scaling
+benchmark measurements.
+
+For compilation and regression testing only:
+
+    python3 scripts/run_project.py --build-only
+
+For a shorter performance demonstration:
+
+    python3 scripts/run_project.py --repeats 1
+
+For five measured repetitions per configuration:
+
+    python3 scripts/run_project.py --repeats 5
+
+The runner requires the prepared geographical and historical
+weather inputs, the MacBook toolchain and the project's Python
+dependencies.
+
+Generated demonstration results are stored under build/demo-runs
+and do not overwrite the formal experimental evidence.
+
+Local demonstrations are not replacements for formal multi-node
+PARAM experiments. The PARAM benchmark scripts and recorded
+measurements remain in the Experiment 010 evidence directory.

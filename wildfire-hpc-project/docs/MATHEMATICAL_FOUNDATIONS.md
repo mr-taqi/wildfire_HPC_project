@@ -3534,3 +3534,621 @@ RSS is process resident memory, not total allocated memory.
 
 See [Experiment 009](experiments/009_openmp_environmental_simulation.md)
 for implementation traceability and experimental limitations.
+
+## MPI distributed-memory mathematics — Experiment 010
+
+### 1. Balanced row-wise domain decomposition
+
+Let R be the global row count, C the column count,
+P the process count and p the zero-based MPI rank.
+
+The quotient and remainder are:
+
+$$
+q=\left\lfloor\frac{R}{P}\right\rfloor,
+\qquad r=R\bmod P
+$$
+
+The number of rows owned by rank p is:
+
+$$
+L_p=q+\mathbf{1}_{p<r}
+$$
+
+The starting global row is:
+
+$$
+s_p=pq+\min(p,r)
+$$
+
+The exclusive ending row is:
+
+$$
+e_p=s_p+L_p
+$$
+
+The local cell count is:
+
+$$
+N_p=L_pC
+$$
+
+These formulas ensure contiguous ownership, complete coverage,
+and a maximum row-count imbalance of one row.
+
+Example: R=2456, C=3782, P=4.
+
+Each process owns 614 rows and 2322148 geographical cells.
+
+The starting rows are 0, 614, 1228 and 1842.
+
+Example of an uneven decomposition: P=3.
+
+The quotient is 818 and the remainder is 2.
+
+The local row counts are 819, 819 and 818.
+
+### 2. Global and local index mapping
+
+For local row i and column j:
+
+$$
+g=s_p+i
+$$
+
+The row-major global cell index is:
+
+$$
+I_g=gC+j
+$$
+
+The local cell index is:
+
+$$
+I_l=iC+j
+$$
+
+Conversely, for a globally owned row:
+
+$$
+i=g-s_p
+$$
+
+Example: rank 2 of the four-rank Nainital domain,
+local row 10, column 20.
+
+Global row = 1228 + 10 = 1238.
+
+Global cell index = 1238 * 3782 + 20 = 4682136.
+
+This global index is required when sampling the validated
+historical weather mapping.
+
+### 3. Halo storage and communication
+
+A row-decomposed rank needs one upper and one lower
+ghost row to evaluate adjacent cells, including diagonals.
+
+Let b represent bytes per exchanged cell value.
+
+For an interior rank, the sent payload per exchange is:
+
+$$
+V_{\mathrm{rank}}=2Cb
+$$
+
+There are P-1 inter-partition boundaries.
+
+Each boundary transfers one row in both directions:
+
+$$
+V_{\mathrm{global}}=2(P-1)Cb
+$$
+
+For dynamic UInt8 fire states, b=1.
+
+Example: C=3782 and P=4.
+
+Global dynamic payload per update:
+
+2 * 3 * 3782 = 22692 bytes.
+
+Over 60 updates:
+
+$$
+V_{\mathrm{dynamic,total}}=60(22692)=1361520
+$$
+
+Static fuel and elevation data require 1+8 bytes per
+cell of each exchanged row.
+
+The total static halo payload is:
+
+$$
+V_{\mathrm{static}}=2(P-1)C(9)
+$$
+
+For four ranks this is 204228 bytes.
+
+These formulas count logical sent payload only.
+They exclude MPI protocol overhead, collective traffic,
+and transport-specific copies.
+
+### 4. Communication time model
+
+A simplified message time model is:
+
+$$
+T_{\mathrm{message}}=\alpha+\beta m
+$$
+
+Here alpha is the message startup latency, beta is time
+per transferred byte, and m is the message size in bytes.
+
+The approximate parallel runtime includes:
+
+$$
+T_P \approx T_{\mathrm{computation}}
++T_{\mathrm{communication}}
++T_{\mathrm{synchronization}}
+$$
+
+These terms describe conceptual costs.
+Experiment 010 does not separately measure alpha and beta.
+
+### 5. Collective reductions
+
+The global newly ignited count is:
+
+$$
+G=\sum_{p=0}^{P-1}G_p
+$$
+
+Example: local ignition counts 10, 15, 7 and 8
+produce a global count of 40.
+
+MPI_Allreduce with MPI_SUM distributes the result
+to every rank.
+
+Collective validation uses the maximum local error flag:
+
+$$
+F=\max_{p=0}^{P-1}f_p
+$$
+
+where each local flag is either zero or one.
+
+The distributed update proceeds only if F=0.
+
+Maximum measured rank duration is:
+
+$$
+T=\max_{p=0}^{P-1}T_p
+$$
+
+This reflects the slowest measured process rather than
+the average process duration.
+
+### 6. Portable binary representation
+
+For N=RC cells, the portable geographical input contains:
+
+- 40 header bytes.
+- N state bytes.
+- N fuel bytes.
+- 8N elevation bytes.
+
+Therefore:
+
+$$
+B_{\mathrm{grid}}=40+10N
+$$
+
+For N=9288592:
+
+$$
+B_{\mathrm{grid}}=92885960\ \mathrm{bytes}
+$$
+
+### 7. Distributed file offsets
+
+For rank p, define the first global cell index:
+
+$$
+a_p=s_pC
+$$
+
+The byte offset for a contiguous array of values of
+size b is:
+
+$$
+O_p=a_pb
+$$
+
+The state output uses b=1 and the arrival output uses b=4.
+
+Example: rank 2, starting row 1228.
+
+The first global cell index is 4644296.
+
+State output offset = 4644296 bytes.
+
+Arrival output offset = 18577184 bytes.
+
+The complete output size is:
+
+$$
+B_{\mathrm{output}}=N+4N=5N
+$$
+
+For the Nainital domain this is 46442960 bytes.
+
+### 8. Physical arrival-time reconstruction
+
+Let a be the persistent arrival step and delta-t be
+the computational timestep in seconds.
+
+$$
+t_a=
+\begin{cases}
+a\Delta t,&a\geq0\\
+a,&a<0
+\end{cases}
+$$
+
+Example: arrival step 20 and timestep 30 seconds
+produce 600 modelled elapsed seconds.
+
+A sentinel of -2 remains -2 rather than becoming -60.
+
+Initial ignition identification is:
+
+$$
+I(a)=\mathbf{1}_{a=0}
+$$
+
+### 9. Strong scaling
+
+The total problem size remains constant.
+
+Speedup is:
+
+$$
+S(P)=\frac{\widetilde T_1}{\widetilde T_P}
+$$
+
+The tilde denotes the median measured propagation runtime.
+
+Parallel efficiency is:
+
+$$
+E(P)=\frac{S(P)}{P}\times100
+$$
+
+Runtime reduction is:
+
+$$
+R(P)=\left(1-\frac{\widetilde T_P}
+{\widetilde T_1}\right)\times100
+$$
+
+Actual Experiment 010 example:
+
+One-rank median = 13.574181 seconds.
+
+Two-node four-rank median = 4.664159 seconds.
+
+Speedup = 2.91031695.
+
+Parallel efficiency = 72.7579 percent.
+
+Runtime reduction = 65.6395 percent.
+
+The reference is one MPI rank on PARAM.
+
+### 10. Weak scaling
+
+The workload per process is held constant:
+
+$$
+N_P=PN_0
+$$
+
+Weak scaling efficiency is:
+
+$$
+E_w(P)=
+\frac{\widetilde T_1(N_0)}
+{\widetilde T_P(PN_0)}\times100
+$$
+
+Actual Experiment 010 example:
+
+N0 = 524288 cells.
+
+P = 4.
+
+Global workload = 2097152 cells.
+
+Baseline median = 1.364507 seconds.
+
+Two-node four-rank median = 1.444784 seconds.
+
+Weak scaling efficiency = 94.4437 percent.
+
+Runtime growth is:
+
+$$
+G_w(P)=\left(
+\frac{\widetilde T_P}{\widetilde T_1}-1
+\right)\times100
+$$
+
+The measured runtime growth is 5.8832 percent.
+
+This synthetic experiment maintains equivalent local work
+and excludes active propagation between repeated tiles.
+
+### 11. Equal-process-count placement comparison
+
+For identical P, compare one-node and two-node runtimes:
+
+$$
+D(P)=
+\frac{\widetilde T_{\mathrm{two},P}
+-\widetilde T_{\mathrm{one},P}}
+{\widetilde T_{\mathrm{one},P}}\times100
+$$
+
+For P=4:
+
+One-node median = 4.841838 seconds.
+
+Two-node median = 4.664159 seconds.
+
+The two-node placement reduces runtime by approximately
+3.67 percent.
+
+This is a placement-related observation, not an isolated
+measurement of network latency.
+
+### 12. Distributed memory model
+
+An approximate per-rank memory model is:
+
+$$
+M(P)\approx\frac{M_d}{P}+M_r+M_h(P)
+$$
+
+where Md is distributable memory, Mr is replicated
+and process-local memory, and Mh is halo memory.
+
+The aggregate approximation is:
+
+$$
+M_{\mathrm{total}}(P)\approx
+M_d+PM_r+PM_h(P)
+$$
+
+For measured per-process peak RSS values:
+
+$$
+M_{\max}=\max_p M_p
+$$
+
+$$
+M_{\mathrm{sum}}=\sum_p M_p
+$$
+
+Actual strong scaling example:
+
+Baseline maximum rank RSS = 961.0859375 MiB.
+
+Two-node four-rank maximum rank RSS = 324.64453125 MiB.
+
+The relative reduction is:
+
+$$
+R_M=\left(1-\frac{M_P}{M_1}\right)\times100
+$$
+
+The measured per-rank memory reduction is approximately
+66.22 percent.
+
+The sum of rank peaks is not necessarily simultaneous
+application-wide peak memory.
+
+### 13. Arithmetic mean
+
+For n measured runtime values:
+
+$$
+\bar T=\frac{1}{n}\sum_{i=1}^{n}T_i
+$$
+
+For the five one-rank strong scaling measurements,
+the arithmetic mean is 13.5743932 seconds.
+
+### 14. Median
+
+For sorted runtime measurements with odd n:
+
+$$
+\widetilde T=T_{((n+1)/2)}
+$$
+
+Our five measured one-rank timings, in ascending order, are:
+
+13.562717, 13.573648, 13.574181, 13.579351, 13.582069.
+
+The median is the third value: 13.574181 seconds.
+
+The warm-up is excluded before computing statistics.
+
+### 15. Sample standard deviation
+
+$$
+s=\sqrt{
+\frac{\sum_{i=1}^{n}(T_i-\bar T)^2}{n-1}
+}
+$$
+
+The one-rank strong scaling sample standard deviation
+is approximately 0.00742347 seconds.
+
+### 16. Coefficient of variation
+
+$$
+CV=\frac{s}{\bar T}\times100
+$$
+
+Using the measured one-rank strong scaling statistics:
+
+$$
+CV=
+\frac{0.00742347}{13.5743932}\times100
+\approx0.0547\%
+$$
+
+A smaller CV indicates more consistent measured runtimes
+relative to the mean.
+
+### 17. Relative runtime range
+
+$$
+R_T=\frac{T_{\max}-T_{\min}}
+{\widetilde T}\times100
+$$
+
+For the measured one-rank strong scaling runs:
+
+Maximum = 13.582069 seconds.
+
+Minimum = 13.562717 seconds.
+
+Median = 13.574181 seconds.
+
+Relative range = approximately 0.142565 percent.
+
+### 18. Geographical equivalence metric
+
+For two aligned arrays A and B:
+
+$$
+M=\sum_{i=0}^{N-1}\mathbf{1}_{A_i\ne B_i}
+$$
+
+Exact numerical equivalence requires M=0.
+
+Experiment 010 recorded zero mismatches across 966013568
+repeated geographical comparisons.
+
+These repeated comparison operations do not represent
+966013568 unique cells.
+
+### 19. Computational acceleration relative to modelled time
+
+$$
+A_t=\frac{T_{\mathrm{simulated}}}
+{T_{\mathrm{propagation}}}
+$$
+
+Using the best formal strong scaling median:
+
+$$
+A_t=\frac{1800}{4.664159}\approx385.92
+$$
+
+This means that the propagation phase computes the
+experimental 1800-second scenario approximately 386 times
+faster than modelled physical time.
+
+It is not MPI parallel speedup or proof of physical
+forecasting accuracy.
+
+### 20. Controlled MPI comparison accounting
+
+The controlled environmental test executes two general cases
+for each process configuration:
+
+- A 31 x 37 environmental grid.
+- A one-row-per-rank grid with nine columns.
+
+The tested MPI process counts are 1, 2, 3, 4 and 8.
+
+Each general case executes 120 updates.
+
+The total number of general-case update comparisons is:
+
+$$
+U=5(2)(120)=1200
+$$
+
+The number of cell-step comparison positions is:
+
+$$
+Q=120\left[5(31)(37)+9(1+2+3+4+8)\right]
+$$
+
+Therefore:
+
+$$
+Q=707640
+$$
+
+Each cell owns eight directional propagation progress slots.
+
+The number of directional progress comparisons is:
+
+$$
+Q_{\mathrm{progress}}=8Q=5661120
+$$
+
+These counts exclude additional initial-state, rejected-step
+and specialized diagonal boundary checks.
+
+### 21. Scope of collective error validation
+
+Collective error validation protects explicitly guarded
+validation and candidate-update stages.
+
+It does not establish recovery from arbitrary process failures,
+MPI transport failures or all possible allocation failures.
+
+### 22. Distributed computational complexity
+
+For N=RC geographical cells, balanced decomposition gives
+approximately N/P owned cells per process.
+
+The complexity of a full local grid scan is:
+
+$$
+O(N/P)
+$$
+
+The two dynamic boundary rows introduce O(C) halo payload
+per interior rank per update.
+
+Across the process group, the logical dynamic halo payload
+is O(PC).
+
+Directional spread evaluation additionally depends on the
+number of active candidate cells.
+
+These are algorithmic complexity estimates, not guarantees
+of proportional runtime improvement.
+
+### 23. Median for an even number of observations
+
+For an even number n of sorted measurements:
+
+$$
+\widetilde{T}=
+\frac{T_{(n/2)}+T_{(n/2+1)}}{2}
+$$
+
+Example: for sorted measurements 2, 4, 6 and 8 seconds,
+the median is (4+6)/2 = 5 seconds.
+
+The general benchmark analysis uses the statistical median
+function, supporting both odd and even sample counts.

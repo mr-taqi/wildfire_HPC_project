@@ -119,3 +119,68 @@ Benchmarks were conducted on battery power in one session.
 
 See [Experiment 009](experiments/009_openmp_environmental_simulation.md)
 for the current results and archived evidence.
+
+## Experiment 010 - Formal MPI results
+
+Platform: PARAM Rudra, Intel Xeon Gold 6240R, GCC 12.3,
+Open MPI 4.1.5 and core-bound MPI processes.
+
+Transport: OB1 with self, vader and TCP.
+
+The training QoS restricts formal experiments to four CPUs
+and two nodes.
+
+### Strong scaling
+
+| Nodes | Ranks | Median seconds | Speedup | Efficiency (%) |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 13.574181 | 1.0000 | 100.00 |
+| 1 | 2 | 7.716304 | 1.7592 | 87.96 |
+| 1 | 4 | 4.841838 | 2.8035 | 70.09 |
+| 2 | 2 | 7.495664 | 1.8109 | 90.55 |
+| 2 | 4 | 4.664159 | 2.9103 | 72.76 |
+
+Fixed workload: 9,288,592 cells and 60 updates.
+
+Geographical export was disabled during timing.
+
+The baseline is one MPI rank, not the native sequential executable.
+
+### Weak scaling
+
+| Nodes | Ranks | Global cells | Median seconds | Efficiency (%) |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 524288 | 1.364507 | 100.00 |
+| 1 | 2 | 1048576 | 1.414430 | 96.47 |
+| 1 | 4 | 2097152 | 1.465191 | 93.13 |
+| 2 | 2 | 1048576 | 1.381070 | 98.80 |
+| 2 | 4 | 2097152 | 1.444784 | 94.44 |
+
+Each rank owns 524,288 cells and reaches 252 cells.
+
+The synthetic workload uses repeated isolated environmental
+tiles and constant synthetic weather.
+
+The campaign comprises 50 measured runs and 10 warm-ups.
+All 60 executions passed numerical accounting.
+
+All ten configurations have coefficients of variation below
+0.6 percent.
+
+The maximum rank peak RSS decreased from 961.09 MiB to
+324.64 MiB in the two-node four-rank strong scaling configuration.
+
+The sum of rank peak RSS values increased to 1298.01 MiB.
+
+The sum of rank peaks is not necessarily simultaneous
+application-wide peak memory.
+
+Two-node results show a modest placement-related runtime
+advantage but do not isolate network communication overhead.
+
+OpenMP and MPI results use different hardware and different
+reference implementations. Their speedups must not be treated
+as a controlled direct backend comparison.
+
+See [Experiment 010](experiments/010_mpi_environmental_simulation.md)
+and its statistical evidence.
