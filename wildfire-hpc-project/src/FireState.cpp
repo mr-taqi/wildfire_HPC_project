@@ -93,7 +93,16 @@ void FireState::setNext(
     buffers_[1 - current_index_].at(row, col) = state;
 }
 
-void FireState::advance() {
+void FireState::advance(bool parallel) {
+
+#ifndef WILDFIRE_HAS_OPENMP
+    if (parallel) {
+        throw std::invalid_argument(
+            "OpenMP support is not enabled"
+        );
+    }
+#endif
+
     if (timestep_ ==
         std::numeric_limits<std::size_t>::max()) {
         throw std::overflow_error(
@@ -124,13 +133,20 @@ void FireState::advance() {
             current_grid.cols()
         );
 
-    std::size_t index = 0;
-
+#ifdef WILDFIRE_HAS_OPENMP
+    #pragma omp parallel for schedule(static) if(parallel)
+#endif
     for (std::ptrdiff_t row = 0;
          row < rows; ++row) {
 
         for (std::ptrdiff_t col = 0;
-             col < cols; ++col, ++index) {
+             col < cols; ++col) {
+
+            const auto index =
+                static_cast<std::size_t>(row)
+                * static_cast<std::size_t>(cols)
+                + static_cast<std::size_t>(col);
+
 
             if (arrival_times_[index] == Unreached &&
                 current_grid.at(row, col) ==

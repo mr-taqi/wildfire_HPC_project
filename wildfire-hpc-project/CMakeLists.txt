@@ -357,3 +357,34 @@ if(WILDFIRE_ENABLE_GDAL AND BUILD_TESTING)
     )
 
 endif()
+
+
+# --------------------------------------------------
+# Optional OpenMP environmental propagation
+# --------------------------------------------------
+
+option(
+    WILDFIRE_ENABLE_OPENMP
+    "Enable OpenMP environmental propagation"
+    OFF
+)
+
+if(WILDFIRE_ENABLE_OPENMP)
+
+    find_package(OpenMP REQUIRED COMPONENTS CXX)
+
+    target_link_libraries(
+        wildfire_core PUBLIC
+        OpenMP::OpenMP_CXX
+    )
+
+    target_compile_definitions(
+        wildfire_core PUBLIC
+        WILDFIRE_HAS_OPENMP=1
+    )
+
+    if(BUILD_TESTING)
+        add_wildfire_test(test_environmental_openmp)
+    endif()
+
+endif()

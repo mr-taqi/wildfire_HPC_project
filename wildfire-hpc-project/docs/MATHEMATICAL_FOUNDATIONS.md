@@ -3271,3 +3271,266 @@ The O(NK) discussion describes the full-grid traversal with bounded neighbour co
 Exact compressed raster sizes and numerical-payload-to-file-size ratios are available in [raster storage records](benchmarks/experiment_008_raster_storage.csv). For example, a raster with N cells and S bytes per cell has raw payload NS; dividing by its measured complete GeoTIFF file size gives the payload-to-file-size ratio, including file metadata and tiling overhead. The ratio is not a measurement of LZW codec performance in isolation.
 
 The historical model's 15-second setting is provisional. Neither the observed IoU nor arrival-time discrepancies establish accuracy against independently observed fire spread.
+
+## 55. OpenMP row decomposition
+
+For R rows, C columns and P processing elements:
+
+    N = R*C
+
+    q = floor(R/P)
+
+    r = R mod P
+
+The first r balanced partitions contain q+1 rows.
+The remaining partitions contain q rows.
+
+    start(p) = p*q + min(p,r)
+
+Example:
+
+    R = 2456
+    C = 3782
+    P = 8
+
+    q = 307
+    r = 0
+
+    cells_per_partition = 307*3782
+                        = 1,161,074
+
+This is an illustrative balanced contiguous partition.
+Actual static scheduling is managed by the OpenMP runtime.
+
+## 56. Row-major indexing and independent ownership
+
+For zero-based row i and column j:
+
+    k = i*C + j
+
+For incoming direction d from 0 through 7:
+
+    edge_index = 8*k + d
+
+Example: cell 100 owns progress indices 800 through 807.
+
+Distinct target cells own disjoint progress locations.
+
+## 57. Integer parallel reduction
+
+Define I(i) as 1 when target i newly ignites, otherwise 0.
+
+    B_new = sum(I(i))
+
+For disjoint worker candidate sets:
+
+    B_new = sum(B_worker)
+
+Example:
+
+    B_final = 157 + 26,723
+            = 26,880
+
+Integer addition preserves exact counts within the
+validated integer range.
+
+## 58. Full-grid computational work
+
+For N cells and K updates:
+
+    W = N*K
+
+Example:
+
+    W = 9,288,592*60
+      = 557,315,520
+
+Three additional parallel full-grid phases:
+
+    3*W = 1,671,946,560 cell visits
+
+Cell visits are not floating-point operation counts.
+
+## 59. Numerical equivalence
+
+For sequential reference x(i) and parallel value y(i):
+
+    mismatch_count = sum(x(i) != y(i))
+
+    max_difference = max(abs(x(i)-y(i)))
+
+For M arrays, N elements and J comparison pairs:
+
+    comparisons = M*N*J
+
+Experiment 009-C:
+
+    comparisons = 4*9,288,592*5
+                = 185,771,840
+
+Combined geographical comparisons:
+
+    185,771,840 + 185,771,840 + 297,234,944
+    = 668,778,624
+
+Observed mismatches: zero.
+
+## 60. Repeated runtime statistics
+
+Arithmetic mean:
+
+    mean = sum(T_i)/n
+
+For ten sorted observations using zero-based indexing:
+
+    median = (T_sorted[4]+T_sorted[5])/2
+
+Sample standard deviation:
+
+    s = sqrt(sum((T_i-mean)^2)/(n-1))
+
+Coefficient of variation:
+
+    CV_percent = 100*s/mean
+
+Eight-thread example:
+
+    mean = 1.9062156 s
+    median = 1.888080 s
+    s = 0.0330220549 s
+    CV = 1.7323358 percent
+
+Median runtime is less sensitive to extreme observations.
+
+## 61. Parallel speedup and efficiency
+
+    S_P = T_sequential/T_parallel
+
+    E_P = 100*S_P/P
+
+Example:
+
+    S_8 = 7.745488/1.888080
+        = 4.102309
+
+    E_8 = 51.278865 percent
+
+Speedup is dimensionless.
+Efficiency is expressed as a percentage.
+
+## 62. Runtime reduction
+
+    reduction = 100*(1-T_parallel/T_sequential)
+
+Example:
+
+    reduction = 75.623486 percent
+
+Runtime reduction is not the same as speedup.
+
+## 63. Amdahl's law
+
+For an idealized parallel fraction f:
+
+    S(P) = 1/((1-f)+f/P)
+
+For effective serial fraction s:
+
+    s_effective = (1/S(P)-1/P)/(1-1/P)
+
+Eight-thread example:
+
+    s_effective = 0.135732
+
+This is the Karp-Flatt effective serial fraction.
+It includes effects of parallel overhead and imbalance.
+It is not a directly measured serial-code fraction.
+
+Heterogeneous Apple M1 cores limit the equal-worker
+assumptions of the idealized model.
+
+## 64. Aggregate processing cost and overhead
+
+    cost_P = P*T_P
+
+    overhead_P = P*T_P-T_sequential
+
+Eight-thread example:
+
+    cost_8 = 15.104640 thread-seconds
+
+    overhead_8 = 7.359152 thread-seconds
+
+These are nominal aggregate processing-time quantities,
+not measured CPU utilization or additional wall-clock time.
+
+## 65. Strong and weak scaling
+
+Strong scaling keeps the problem size constant while
+changing processing element count.
+
+Experiment 009:
+
+    grid_cells = 9,288,592
+
+    simulated_seconds = 1800
+
+    timestep_seconds = 30
+
+    updates = 60
+
+Weak scaling approximately preserves the workload per
+processing element as their number increases.
+
+Experiment 009 establishes strong scaling only.
+
+## 66. End-to-end performance
+
+    S_wall = T_wall_sequential/T_wall_parallel
+
+Example:
+
+    S_wall = 8.265210/2.419316
+           = 3.416342
+
+Simulation-time-to-computation-time ratio:
+
+    ratio = simulated_duration/T_wall_parallel
+
+    ratio = 1800/2.419316
+          = 744.012085
+
+This ratio is not parallel speedup or evidence of
+operational wildfire prediction accuracy.
+
+## 67. Memory measurement
+
+    RSS_MiB = RSS_bytes/2^20
+
+Examples:
+
+    sequential_RSS = 957.210938 MiB
+
+    eight_thread_RSS = 957.625000 MiB
+
+    RSS_difference = 0.414062 MiB
+
+RSS is process resident memory, not total allocated memory.
+
+## 68. Experiment 009 measured mathematical summary
+
+| Quantity | Result |
+|---|---:|
+| Sequential median propagation | 7.745488 s |
+| Eight-thread median propagation | 1.888080 s |
+| Propagation speedup | 4.102309 |
+| Parallel efficiency | 51.278865 percent |
+| Runtime reduction | 75.623486 percent |
+| Effective serial fraction | 0.135732 |
+| Nominal parallel overhead | 7.359152 thread-seconds |
+| End-to-end speedup | 3.416342 |
+| Geographical comparisons | 668,778,624 |
+| Observed mismatches | 0 |
+
+See [Experiment 009](experiments/009_openmp_environmental_simulation.md)
+for implementation traceability and experimental limitations.

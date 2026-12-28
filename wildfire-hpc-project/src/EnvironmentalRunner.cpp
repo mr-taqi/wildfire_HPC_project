@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <exception>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -182,8 +183,16 @@ double EnvironmentalRunner::progressAt(
 
 EnvironmentalStepResult EnvironmentalRunner::step(
     FireState& fire,
-    const WeatherProvider& weather
+    const WeatherProvider& weather,
+    bool parallel
 ) {
+
+#ifndef WILDFIRE_HAS_OPENMP
+    require(
+        !parallel,
+        "OpenMP support is not enabled"
+    );
+#endif
 
     require(
         static_cast<bool>(weather),
@@ -233,9 +242,14 @@ EnvironmentalStepResult EnvironmentalRunner::step(
         LocalWeather weather;
     };
 
+
     std::vector<Candidate> candidates;
 
-    for (std::size_t r = 0; r < rows_; ++r) {
+    // Candidate discovery reads the current grid
+    // and immutable environmental properties.
+    const auto scan_row =
+        [&](std::size_t r, auto&& emit) {
+
 
         for (std::size_t c = 0; c < cols_; ++c) {
 
@@ -299,6 +313,16 @@ EnvironmentalStepResult EnvironmentalRunner::step(
                 continue;
             }
 
+            emit(target);
+        }
+    };
+
+    // Preserve the original weather-provider
+    // call order. The provider is not required
+    // to support concurrent invocation.
+    const auto append_candidate =
+        [&](std::size_t target) {
+
             const auto local = weather(
                 static_cast<std::uint32_t>(target)
             );
@@ -315,6 +339,72 @@ EnvironmentalStepResult EnvironmentalRunner::step(
             candidates.push_back({
                 target, local
             });
+
+        };
+
+    if (!parallel) {
+
+        // Original sequential traversal order.
+        for (std::size_t r = 0; r < rows_; ++r) {
+
+            scan_row(r, append_candidate);
+        }
+
+    } else {
+
+        // Each row owns independent storage.
+        std::vector<std::vector<std::size_t>>
+            row_targets(rows_);
+
+        std::vector<std::exception_ptr>
+            row_errors(rows_);
+
+#ifdef WILDFIRE_HAS_OPENMP
+        #pragma omp parallel for schedule(static)
+#endif
+        for (
+            std::ptrdiff_t r = 0;
+            r < static_cast<std::ptrdiff_t>(rows_);
+            ++r
+        ) {
+
+            const auto row =
+                static_cast<std::size_t>(r);
+
+            try {
+
+                scan_row(
+                    row,
+                    [&](std::size_t target) {
+
+                        row_targets[row].push_back(
+                            target
+                        );
+                    }
+                );
+
+            } catch (...) {
+
+                row_errors[row] =
+                    std::current_exception();
+            }
+        }
+
+        // Deterministic row-major merge.
+        // Weather sampling remains sequential.
+        for (std::size_t r = 0; r < rows_; ++r) {
+
+            for (const auto target : row_targets[r]) {
+
+                append_candidate(target);
+            }
+
+            if (row_errors[r]) {
+
+                std::rethrow_exception(
+                    row_errors[r]
+                );
+            }
         }
     }
 
@@ -330,13 +420,31 @@ EnvironmentalStepResult EnvironmentalRunner::step(
         bool ignite;
     };
 
-    std::vector<Pending> pending;
+    std::vector<Pending> pending(
+        candidates.size()
+    );
 
-    pending.reserve(candidates.size());
+    std::vector<std::exception_ptr> errors(
+        candidates.size()
+    );
 
     std::size_t newly_ignited = 0;
 
-    for (const auto& candidate : candidates) {
+#ifdef WILDFIRE_HAS_OPENMP
+    #pragma omp parallel for schedule(static) if(parallel) reduction(+:newly_ignited)
+#endif
+    for (
+        std::ptrdiff_t i = 0;
+        i < static_cast<std::ptrdiff_t>(
+            candidates.size()
+        );
+        ++i
+    ) {
+
+        try {
+
+        const auto& candidate =
+            candidates[static_cast<std::size_t>(i)];
 
         const auto target = candidate.target;
 
@@ -458,10 +566,30 @@ EnvironmentalStepResult EnvironmentalRunner::step(
             ++newly_ignited;
         }
 
-        pending.push_back(update);
+        pending[static_cast<std::size_t>(i)] =
+            update;
+
+        } catch (...) {
+
+            errors[static_cast<std::size_t>(i)] =
+                std::current_exception();
+        }
+
+    }
+
+    // Reject the complete step before committing
+    // any update if a worker encountered an error.
+    for (const auto& error : errors) {
+
+        if (error) {
+            std::rethrow_exception(error);
+        }
     }
 
     // Preserve every existing fire state.
+#ifdef WILDFIRE_HAS_OPENMP
+    #pragma omp parallel for schedule(static) if(parallel)
+#endif
     for (std::size_t r = 0; r < rows_; ++r) {
 
         for (std::size_t c = 0; c < cols_; ++c) {
@@ -503,7 +631,7 @@ EnvironmentalStepResult EnvironmentalRunner::step(
         }
     }
 
-    fire.advance();
+    fire.advance(parallel);
 
     ++completed_steps_;
 

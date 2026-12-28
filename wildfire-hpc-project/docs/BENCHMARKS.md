@@ -96,3 +96,26 @@ Time setup, snapshots, propagation, entire loop, validation, export and end-to-e
 OpenMP: thread count, schedule, affinity, runtime distribution, output equivalence, memory, speedup, efficiency. MPI: implementation/version, rank/node layout, domain partition, halo exchange, communication/computation timings, correctness, strong and weak scaling. PARAM: document actual allocation and compiler; compare against a sequential baseline on the same platform. MacBook-to-PARAM comparisons are cross-platform ratios, not isolated parallel speedup.
 
 Strong scaling fixes problem size. Weak scaling approximately fixes work per processing element. Parallel speedup S_p = T_1/T_p and efficiency E_p = 100 S_p/p percent. See [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md) Sections 28–31 and 52–54 for formulas and examples. No measured parallel speedup or formal scaling results yet.
+
+## Experiment 009 - Formal OpenMP results
+
+| Configuration | Median (s) | Mean (s) | SD (s) | CV (%) | Speedup | Efficiency (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| sequential | 7.745488 | 7.754307 | 0.016378 | 0.211 | 1.0000 | 100.00 |
+| openmp_t1 | 7.716354 | 7.725478 | 0.021809 | 0.282 | 1.0038 | 100.38 |
+| openmp_t2 | 4.397557 | 4.409551 | 0.029958 | 0.679 | 1.7613 | 88.07 |
+| openmp_t4 | 2.779516 | 2.780918 | 0.006801 | 0.245 | 2.7866 | 69.67 |
+| openmp_t8 | 1.888080 | 1.906216 | 0.033022 | 1.732 | 4.1023 | 51.28 |
+
+Fifty measured executions and five excluded warm-ups.
+
+Fixed geographical workload, 30-second timestep,
+60 updates and geographical export disabled.
+
+Eight-thread propagation speedup: 4.1023x.
+End-to-end speedup: 3.4163x.
+
+Benchmarks were conducted on battery power in one session.
+
+See [Experiment 009](experiments/009_openmp_environmental_simulation.md)
+for the current results and archived evidence.

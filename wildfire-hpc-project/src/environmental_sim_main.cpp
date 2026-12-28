@@ -9,6 +9,11 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
+
+#ifdef WILDFIRE_HAS_OPENMP
+#include <omp.h>
+#endif
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -28,6 +33,34 @@ void require(bool condition, const char* message) {
         throw std::runtime_error(message);
     }
 }
+
+bool useOpenMP() {
+
+    const char* raw =
+        std::getenv("WILDFIRE_EXECUTION_MODE");
+
+    const std::string mode =
+        raw == nullptr ? "sequential" : raw;
+
+    require(
+        mode == "sequential" || mode == "openmp",
+        "Invalid WILDFIRE_EXECUTION_MODE"
+    );
+
+    if (mode == "openmp") {
+
+#ifndef WILDFIRE_HAS_OPENMP
+        throw std::runtime_error(
+            "Executable was built without OpenMP"
+        );
+#endif
+
+        return true;
+    }
+
+    return false;
+}
+
 
 std::int64_t parsePositiveInteger(
     const std::string& text
@@ -216,6 +249,23 @@ int main(int argc, char* argv[]) {
 
     try {
 
+        const bool parallel = useOpenMP();
+
+        int actual_threads = 1;
+
+#ifdef WILDFIRE_HAS_OPENMP
+        if (parallel) {
+
+            omp_set_dynamic(0);
+
+            #pragma omp parallel
+            {
+                #pragma omp single
+                actual_threads = omp_get_num_threads();
+            }
+        }
+#endif
+
         const auto start_epoch =
             parsePositiveInteger(argv[6]);
 
@@ -262,6 +312,11 @@ int main(int argc, char* argv[]) {
             << "Duration seconds: " << duration << '\n'
             << "Timestep seconds: " << dt << '\n'
             << "Requested updates: " << steps << '\n'
+            << "Execution mode: "
+            << (parallel ? "OPENMP" : "SEQUENTIAL")
+            << '\n'
+            << "Configured team size: "
+            << actual_threads << '\n'
             << "Weather sampling: interval beginning\n"
             << "Spread parameters: experimental defaults\n";
 
@@ -417,7 +472,8 @@ int main(int argc, char* argv[]) {
                         cell,
                         snapshot
                     );
-                }
+                },
+                parallel
             );
 
             const auto step_end = Clock::now();

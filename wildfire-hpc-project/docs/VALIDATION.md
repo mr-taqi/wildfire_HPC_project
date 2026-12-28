@@ -72,3 +72,18 @@ No reliable real-world evacuation timing, calibrated prediction or operational a
 ## Evidence
 
 [Experiment 008](experiments/008_geographical_environmental_simulation.md), [pairwise comparison](experiments/008_evidence/tables/pairwise_comparison.csv), [evidence checksums](experiments/008_evidence/provenance/evidence_checksums.json), [benchmark records](BENCHMARKS.md).
+
+## Experiment 009 - OpenMP validation
+
+- Sequential geographical regression: 13/13 passed.
+- OpenMP geographical regression: 14/14 passed.
+- Controlled equivalence: 1, 2, 4 and 8 threads.
+- Discovery and computation worker exception tests passed.
+- Geographical equivalence: 30, 15 and 10-second timesteps.
+- Combined geographical comparisons: 668,778,624.
+- Observed geographical mismatches: zero.
+
+Engineering numerical correctness does not establish
+real-world predictive wildfire accuracy.
+
+See [Experiment 009](experiments/009_openmp_environmental_simulation.md).

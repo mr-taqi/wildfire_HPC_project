@@ -47,7 +47,8 @@ public:
 
     EnvironmentalStepResult step(
         FireState& fire,
-        const WeatherProvider& weather
+        const WeatherProvider& weather,
+        bool parallel = false
     );
 
     double timestepSeconds() const noexcept;

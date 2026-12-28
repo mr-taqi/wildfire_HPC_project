@@ -1,0 +1,85 @@
+========== SIMULATION CONFIGURATION ==========
+Start epoch: 1714122000
+End epoch: 1714123800
+Duration seconds: 1800
+Timestep seconds: 30
+Requested updates: 60
+Execution mode: SEQUENTIAL
+Configured team size: 1
+Weather sampling: interval beginning
+Spread parameters: experimental defaults
+[PASS] Complete weather-domain mapping
+
+========== INITIAL GEOGRAPHICAL STATE ==========
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Weather mapped cells: 4775972
+Historical ignitions: 157
+
+Initial state counts:
+Unburned: 4702969
+Burning: 157
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== PHYSICAL PROPAGATION ==========
+Step: 1 | Weather epoch: 1714122000 | Elapsed: 30.000000 s | Newly ignited: 18 | Total reached: 175 | Step runtime: 0.129683 s
+Step: 10 | Weather epoch: 1714122270 | Elapsed: 300.000000 s | Newly ignited: 228 | Total reached: 1702 | Step runtime: 0.128320 s
+Step: 20 | Weather epoch: 1714122570 | Elapsed: 600.000000 s | Newly ignited: 440 | Total reached: 5277 | Step runtime: 0.128820 s
+Step: 30 | Weather epoch: 1714122870 | Elapsed: 900.000000 s | Newly ignited: 504 | Total reached: 9893 | Step runtime: 0.129457 s
+Step: 40 | Weather epoch: 1714123170 | Elapsed: 1200.000000 s | Newly ignited: 544 | Total reached: 15055 | Step runtime: 0.129536 s
+Step: 50 | Weather epoch: 1714123470 | Elapsed: 1500.000000 s | Newly ignited: 577 | Total reached: 20636 | Step runtime: 0.129532 s
+Step: 60 | Weather epoch: 1714123770 | Elapsed: 1800.000000 s | Newly ignited: 656 | Total reached: 26880 | Step runtime: 0.129607 s
+
+Final state counts:
+Unburned: 4676246
+Burning: 26880
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== CORRECTNESS SUMMARY ==========
+[PASS] Geographical barriers preserved
+[PASS] State accounting
+[PASS] Arrival timestep validity
+[PASS] Persistent historical ignitions
+[PASS] Cumulative ignition accounting
+[PASS] Physical elapsed time
+
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 26723
+Final burning cells: 26880
+Final unburned cells: 4676246
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.303078
+Weather snapshot seconds: 0.000081
+Propagation seconds: 7.745704
+Simulation loop seconds: 7.745933
+Final audit seconds: 0.042511
+Geographical output enabled: NO
+Geographical output seconds: 0.000000
+Physical model calibration: EXPERIMENTAL
+
+HISTORICAL ENVIRONMENTAL SIMULATION PASSED
+        8.25 real         8.12 user         0.11 sys
+          1003716608  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               62721  page reclaims
+                  65  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  29  involuntary context switches
+        153745983060  instructions retired
+         25884554884  cycles elapsed
+           972260696  peak memory footprint

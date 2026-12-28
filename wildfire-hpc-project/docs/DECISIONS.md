@@ -93,3 +93,23 @@
 | Archive original and corrected growth tables | Preserve evidence and clarify seed accounting |
 | Preserve figures, logs, tables and hashes | Reproducibility and presentation evidence |
 | Separate preliminary observations from repeated benchmarks | Defensible HPC performance evaluation |
+
+## Experiment 009 - OpenMP decisions
+
+Preserve the sequential default and historical CLI.
+
+Use optional CMake OpenMP support and a runtime backend selector.
+
+Use static row scheduling, independent target ownership and
+deterministic candidate merging.
+
+Retain sequential weather-provider calls.
+
+Require exact output equivalence before benchmarking.
+
+Use ten measured repetitions and median performance metrics.
+
+Preserve Experiment 008 geographical outputs.
+
+Proceed to MPI instead of adding unnecessary optimization
+complexity to the validated OpenMP baseline.

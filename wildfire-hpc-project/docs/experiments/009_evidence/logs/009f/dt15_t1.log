@@ -1,0 +1,93 @@
+========== SIMULATION CONFIGURATION ==========
+Start epoch: 1714122000
+End epoch: 1714123800
+Duration seconds: 1800
+Timestep seconds: 15
+Requested updates: 120
+Execution mode: OPENMP
+Configured team size: 1
+Weather sampling: interval beginning
+Spread parameters: experimental defaults
+[PASS] Complete weather-domain mapping
+
+========== INITIAL GEOGRAPHICAL STATE ==========
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Weather mapped cells: 4775972
+Historical ignitions: 157
+
+Initial state counts:
+Unburned: 4702969
+Burning: 157
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== PHYSICAL PROPAGATION ==========
+Step: 1 | Weather epoch: 1714122000 | Elapsed: 15.000000 s | Newly ignited: 0 | Total reached: 157 | Step runtime: 0.131419 s
+Step: 10 | Weather epoch: 1714122135 | Elapsed: 150.000000 s | Newly ignited: 99 | Total reached: 670 | Step runtime: 0.127838 s
+Step: 20 | Weather epoch: 1714122285 | Elapsed: 300.000000 s | Newly ignited: 140 | Total reached: 1852 | Step runtime: 0.126325 s
+Step: 30 | Weather epoch: 1714122435 | Elapsed: 450.000000 s | Newly ignited: 196 | Total reached: 3614 | Step runtime: 0.125921 s
+Step: 40 | Weather epoch: 1714122585 | Elapsed: 600.000000 s | Newly ignited: 204 | Total reached: 5733 | Step runtime: 0.126043 s
+Step: 50 | Weather epoch: 1714122735 | Elapsed: 750.000000 s | Newly ignited: 245 | Total reached: 8142 | Step runtime: 0.126461 s
+Step: 60 | Weather epoch: 1714122885 | Elapsed: 900.000000 s | Newly ignited: 252 | Total reached: 10632 | Step runtime: 0.126242 s
+Step: 70 | Weather epoch: 1714123035 | Elapsed: 1050.000000 s | Newly ignited: 294 | Total reached: 13328 | Step runtime: 0.128052 s
+Step: 80 | Weather epoch: 1714123185 | Elapsed: 1200.000000 s | Newly ignited: 277 | Total reached: 16110 | Step runtime: 0.128715 s
+Step: 90 | Weather epoch: 1714123335 | Elapsed: 1350.000000 s | Newly ignited: 265 | Total reached: 18935 | Step runtime: 0.129348 s
+Step: 100 | Weather epoch: 1714123485 | Elapsed: 1500.000000 s | Newly ignited: 308 | Total reached: 22042 | Step runtime: 0.129034 s
+Step: 110 | Weather epoch: 1714123635 | Elapsed: 1650.000000 s | Newly ignited: 332 | Total reached: 25297 | Step runtime: 0.129072 s
+Step: 120 | Weather epoch: 1714123785 | Elapsed: 1800.000000 s | Newly ignited: 350 | Total reached: 28744 | Step runtime: 0.129107 s
+
+Final state counts:
+Unburned: 4674382
+Burning: 28744
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== PHYSICAL GEOGRAPHICAL OUTPUT ==========
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_009f/dt15_t1/fire_state.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_009f/dt15_t1/arrival_time.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_009f/dt15_t1/initial_ignitions.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_009f/dt15_t1/arrival_seconds.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+
+GEOGRAPHICAL OUTPUT VALIDATION PASSED
+
+========== CORRECTNESS SUMMARY ==========
+[PASS] Geographical barriers preserved
+[PASS] State accounting
+[PASS] Arrival timestep validity
+[PASS] Persistent historical ignitions
+[PASS] Cumulative ignition accounting
+[PASS] Physical elapsed time
+
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 28587
+Final burning cells: 28744
+Final unburned cells: 4674382
+Completed updates: 120
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.512168
+Weather snapshot seconds: 0.000165
+Propagation seconds: 15.290435
+Simulation loop seconds: 15.290887
+Final audit seconds: 0.042534
+Geographical output enabled: YES
+Geographical output seconds: 0.686725
+Physical model calibration: EXPERIMENTAL
+
+HISTORICAL ENVIRONMENTAL SIMULATION PASSED

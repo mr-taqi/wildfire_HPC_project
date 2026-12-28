@@ -52,7 +52,7 @@ public:
         CellState state
     );
 
-    void advance();
+    void advance(bool parallel = false);
 
 private:
     static ArrivalTime initialArrival(

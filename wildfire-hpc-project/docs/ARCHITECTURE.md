@@ -213,3 +213,19 @@ FIRMS ignition CSV -> historical environmental driver <- ERA5 WeatherData
 Optional output is timed separately from propagation. Scientific figures and compact evidence are archived under `docs/experiments/008_evidence/`; raw regenerated rasters remain outside tracked documentation. OpenMP and MPI are pending.
 
 See [Experiment 008](experiments/008_geographical_environmental_simulation.md), [Benchmarks](BENCHMARKS.md), [Validation](VALIDATION.md) and [Mathematical Foundations](MATHEMATICAL_FOUNDATIONS.md).
+
+## Experiment 009 - Shared-memory architecture
+
+Optional OpenMP execution parallelizes row candidate discovery,
+directional candidate computations, next-buffer preparation
+and arrival-time recording.
+
+Weather sampling, deterministic candidate merging, staged
+commits and final buffer swaps remain sequential.
+
+Row-local storage and target-local progress ownership avoid
+competing writes. Integer reduction combines ignition counts.
+
+Sequential execution remains the default.
+
+See [Experiment 009](experiments/009_openmp_environmental_simulation.md).

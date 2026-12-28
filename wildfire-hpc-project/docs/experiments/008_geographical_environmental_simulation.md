@@ -1,6 +1,6 @@
 # Experiment 008 — Full geographical environmental wildfire simulation
 
-Date: 27 December 2026. Status: technical stages completed; final repository checkpoint pending. Model calibration: **experimental**.
+Date: 27 December 2026. Status: completed; preserved as sequential baseline `v0.2.0-sequential-environmental`. Model calibration: **experimental**.
 
 ## 1. Objective and scope
 

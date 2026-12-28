@@ -137,3 +137,25 @@ and [Experiment 002](docs/EXPERIMENT_002.md).
 This is a decision-support **prototype**, not an operational warning service. Fire detections are satellite observations, not exact ignition times or complete fire perimeters. Spread estimates depend on simplified fuel, weather, terrain, and model assumptions. Every result must include its input-data period, spatial resolution, model parameters, and limitations.
 
 See [`docs/`](docs/) for project scope, data sources, methodology, and architecture.
+
+## OpenMP environmental wildfire simulation
+
+The geographical environmental propagation model now supports
+optional OpenMP shared-memory execution.
+
+Formal Nainital benchmarking achieved 4.1023x median
+propagation speedup using eight threads while preserving
+tested numerical geographical outputs.
+
+Enable OpenMP through WILDFIRE_ENABLE_OPENMP=ON.
+
+Set WILDFIRE_EXECUTION_MODE=openmp and OMP_NUM_THREADS=8
+when executing the geographical simulator.
+
+Sequential execution remains the default.
+
+See the [OpenMP experiment report](docs/experiments/009_openmp_environmental_simulation.md)
+for implementation, measurements and limitations.
+
+The physical model remains experimental and is not an
+operationally validated wildfire forecasting system.

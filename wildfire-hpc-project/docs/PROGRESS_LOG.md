@@ -1065,3 +1065,20 @@ remain uncalibrated.
 Status: Experiment 008 technical stages and numerical sensitivity completed. Final repository regression, evidence verification, staging, commit and push pending. Latest reported geographical/standard CTest suites: 13/13 and 10/10.
 
 Next: OpenMP shared-memory parallelization against the sequential baseline, with full-array equivalence. Scientific convergence, historical predictive calibration, operational warning and formal parallel benchmarks remain outstanding.
+
+## 2026-12-28 - Experiment 009 OpenMP completed
+
+- Verified OpenMP and MPI toolchains.
+- Implemented shared-memory environmental propagation.
+- Parallelized four major computation regions.
+- Completed worker exception correctness tests.
+- Validated 30, 15 and 10-second geographical outputs.
+- Completed 668,778,624 geographical comparisons.
+- Observed zero numerical mismatches.
+- Archived 50 measured runs and five warm-ups.
+- Achieved 4.1023x median propagation speedup.
+- Reduced propagation runtime by 75.62 percent.
+- Generated six performance figures in PNG and SVG formats.
+- Extended mathematical foundations through Section 68.
+
+Next: MPI distributed-memory implementation.
