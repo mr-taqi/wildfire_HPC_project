@@ -674,3 +674,32 @@ if(WILDFIRE_ENABLE_MPI)
     enable_project_warnings(wildfire_mpi_weak_scaling)
 
 endif()
+
+
+# --------------------------------------------------
+# Optional universal Python runner regression tests
+# --------------------------------------------------
+
+option(
+    WILDFIRE_ENABLE_RUNNER_TESTS
+    "Enable universal project runner regression tests"
+    OFF
+)
+
+if(BUILD_TESTING AND WILDFIRE_ENABLE_RUNNER_TESTS)
+
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+    add_test(
+        NAME test_project_runner
+        COMMAND
+            ${Python3_EXECUTABLE}
+            ${PROJECT_SOURCE_DIR}/tests/test_project_runner.py
+    )
+
+    set_tests_properties(
+        test_project_runner
+        PROPERTIES TIMEOUT 60
+    )
+
+endif()

@@ -119,3 +119,37 @@ calibration, uncertainty characterization and operational
 decision-support validation.
 
 See [Experiment 010](experiments/010_mpi_environmental_simulation.md).
+
+## CPU runner closure - 2026-12-30
+
+The combined Release configuration successfully passed
+all 26 CTest entries, including 12 Python runner cases.
+
+The uninterrupted CPU demonstration compared four
+geographical rasters from OpenMP and MPI against
+the sequential reference:
+
+- fire_state.tif
+- arrival_time.tif
+- arrival_seconds.tif
+- initial_ignitions.tif
+
+Each raster contained 9,288,592 pixels.
+
+Eight comparison records produced 74,308,736 numerical
+comparisons with zero mismatches. Raster shape, CRS,
+transform and data type checks also passed.
+
+Historical reached cells: 26,880.
+
+The demonstration completed ten performance
+configurations with one warmup and one measured
+execution per configuration.
+
+These results establish computational equivalence
+for the tested workload, not physical predictive accuracy.
+
+No C++ simulation implementation or MPI baseline
+behaviour was changed.
+
+Evidence: experiments/010_runner_evidence/

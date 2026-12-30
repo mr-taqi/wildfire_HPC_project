@@ -1,0 +1,167 @@
+
+========== BUILD PROJECT ==========
+-- Found Python3: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/.venv/bin/python3.15 (found version "3.15.3") found components: Interpreter
+-- Configuring done (1.5s)
+-- Generating done (0.2s)
+-- Build files have been written to: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/exp010-combined
+[ 13%] Built target wildfire_core
+[ 16%] Built target wildfire_sim
+[ 19%] Built target test_grid
+[ 22%] Built target test_fire_state
+[ 28%] Built target wildfire_geo
+[ 31%] Built target test_spread_model
+[ 34%] Built target test_sequential_runner
+[ 37%] Built target test_simulation_correctness
+[ 40%] Built target test_arrival_time
+[ 43%] Built target test_historical_ignition
+[ 46%] Built target test_geo_raster
+[ 49%] Built target wildfire_historical_sim
+[ 52%] Built target test_geo_output
+[ 58%] Built target test_weather_data
+[ 58%] Built target test_environmental_spread
+[ 61%] Built target wildfire_weather_validate
+[ 64%] Built target test_environmental_runner
+[ 67%] Built target wildfire_environmental_sim
+[ 70%] Built target test_environmental_openmp
+[ 73%] Built target test_physical_geo_output
+[ 79%] Built target wildfire_mpi
+[ 85%] Built target wildfire_geo_init
+[ 85%] Built target wildfire_export_portable_grid
+[ 89%] Built target test_halo_exchange
+[ 91%] Built target test_domain_decomposition
+[ 94%] Built target test_environmental_mpi
+[ 97%] Built target wildfire_mpi_environmental_sim
+[100%] Built target wildfire_mpi_weak_scaling
+
+========== RUN REGRESSION TESTS ==========
+Test project /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/exp010-combined
+      Start  1: test_grid
+ 1/26 Test  #1: test_grid ........................   Passed    0.02 sec
+      Start  2: test_fire_state
+ 2/26 Test  #2: test_fire_state ..................   Passed    0.01 sec
+      Start  3: test_spread_model
+ 3/26 Test  #3: test_spread_model ................   Passed    0.01 sec
+      Start  4: test_sequential_runner
+ 4/26 Test  #4: test_sequential_runner ...........   Passed    0.01 sec
+      Start  5: test_simulation_correctness
+ 5/26 Test  #5: test_simulation_correctness ......   Passed    0.01 sec
+      Start  6: test_arrival_time
+ 6/26 Test  #6: test_arrival_time ................   Passed    0.01 sec
+      Start  7: test_geo_raster
+ 7/26 Test  #7: test_geo_raster ..................   Passed    1.61 sec
+      Start  8: test_historical_ignition
+ 8/26 Test  #8: test_historical_ignition .........   Passed    0.01 sec
+      Start  9: test_geo_output
+ 9/26 Test  #9: test_geo_output ..................   Passed    0.18 sec
+      Start 10: test_weather_data
+10/26 Test #10: test_weather_data ................   Passed    0.01 sec
+      Start 11: test_environmental_spread
+11/26 Test #11: test_environmental_spread ........   Passed    0.01 sec
+      Start 12: test_environmental_runner
+12/26 Test #12: test_environmental_runner ........   Passed    0.01 sec
+      Start 13: test_physical_geo_output
+13/26 Test #13: test_physical_geo_output .........   Passed    0.18 sec
+      Start 14: test_environmental_openmp
+14/26 Test #14: test_environmental_openmp ........   Passed    0.09 sec
+      Start 15: test_domain_decomposition
+15/26 Test #15: test_domain_decomposition ........   Passed   12.16 sec
+      Start 16: test_halo_exchange_1
+16/26 Test #16: test_halo_exchange_1 .............   Passed    0.20 sec
+      Start 17: test_halo_exchange_2
+17/26 Test #17: test_halo_exchange_2 .............   Passed    0.09 sec
+      Start 18: test_halo_exchange_3
+18/26 Test #18: test_halo_exchange_3 .............   Passed    0.09 sec
+      Start 19: test_halo_exchange_4
+19/26 Test #19: test_halo_exchange_4 .............   Passed    0.10 sec
+      Start 20: test_halo_exchange_8
+20/26 Test #20: test_halo_exchange_8 .............   Passed    0.15 sec
+      Start 21: test_environmental_mpi_1
+21/26 Test #21: test_environmental_mpi_1 .........   Passed    0.09 sec
+      Start 22: test_environmental_mpi_2
+22/26 Test #22: test_environmental_mpi_2 .........   Passed    0.09 sec
+      Start 23: test_environmental_mpi_3
+23/26 Test #23: test_environmental_mpi_3 .........   Passed    0.10 sec
+      Start 24: test_environmental_mpi_4
+24/26 Test #24: test_environmental_mpi_4 .........   Passed    0.11 sec
+      Start 25: test_environmental_mpi_8
+25/26 Test #25: test_environmental_mpi_8 .........   Passed    0.18 sec
+      Start 26: test_project_runner
+26/26 Test #26: test_project_runner ..............   Passed    0.11 sec
+
+100% tests passed out of 26
+
+Total Test time (real) =  15.65 sec
+Demonstration output: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k
+
+========== GEOGRAPHICAL VALIDATION ==========
+[PASS] fire_state.tif: 9,288,592 pixels
+[PASS] arrival_time.tif: 9,288,592 pixels
+[PASS] arrival_seconds.tif: 9,288,592 pixels
+[PASS] initial_ignitions.tif: 9,288,592 pixels
+MPI GEOTIFF RECONSTRUCTION PASSED
+[PASS] openmp_4 fire_state.tif
+[PASS] mpi_4 fire_state.tif
+[PASS] openmp_4 arrival_time.tif
+[PASS] mpi_4 arrival_time.tif
+[PASS] openmp_4 arrival_seconds.tif
+[PASS] mpi_4 arrival_seconds.tif
+[PASS] openmp_4 initial_ignitions.tif
+[PASS] mpi_4 initial_ignitions.tif
+[PASS] Historical reached cells: 26880
+
+========== LOCAL BENCHMARKS ==========
+Running: sequential_1_r0
+Propagation: 7.677805 s
+Running: sequential_1_r1
+Propagation: 7.722693 s
+Running: openmp_1_r0
+Propagation: 7.659328 s
+Running: openmp_1_r1
+Propagation: 7.702727 s
+Running: openmp_2_r0
+Propagation: 4.395549 s
+Running: openmp_2_r1
+Propagation: 4.396238 s
+Running: openmp_4_r0
+Propagation: 2.775845 s
+Running: openmp_4_r1
+Propagation: 2.776135 s
+Running: mpi_1_r0
+Propagation: 8.107173 s
+Running: mpi_1_r1
+Propagation: 8.105924 s
+Running: mpi_2_r0
+Propagation: 4.536825 s
+Running: mpi_2_r1
+Propagation: 4.534440 s
+Running: mpi_4_r0
+Propagation: 2.811996 s
+Running: mpi_4_r1
+Propagation: 2.813521 s
+Running: mpi_weak_1_r0
+Propagation: 0.682387 s
+Running: mpi_weak_1_r1
+Propagation: 0.682788 s
+Running: mpi_weak_2_r0
+Propagation: 0.694178 s
+Running: mpi_weak_2_r1
+Propagation: 0.693813 s
+Running: mpi_weak_4_r0
+Propagation: 0.720688 s
+Running: mpi_weak_4_r1
+Propagation: 0.720750 s
+
+========== PERFORMANCE SUMMARY ==========
+sequential 1 7.722693s relative performance=1.000 efficiency=100.00%
+openmp 1 7.702727s relative performance=1.003 efficiency=100.26%
+openmp 2 4.396238s relative performance=1.757 efficiency=87.83%
+openmp 4 2.776135s relative performance=2.782 efficiency=69.55%
+mpi 1 8.105924s relative performance=1.000 efficiency=100.00%
+mpi 2 4.534440s relative performance=1.788 efficiency=89.38%
+mpi 4 2.813521s relative performance=2.881 efficiency=72.03%
+mpi_weak 1 0.682788s relative performance=1.000 efficiency=100.00%
+mpi_weak 2 0.693813s relative performance=0.984 efficiency=98.41%
+mpi_weak 4 0.720750s relative performance=0.947 efficiency=94.73%
+
+WILDFIRE HPC DEMONSTRATION COMPLETE
+Results: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k

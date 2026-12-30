@@ -1,0 +1,87 @@
+========== SIMULATION CONFIGURATION ==========
+Start epoch: 1714122000
+End epoch: 1714123800
+Duration seconds: 1800
+Timestep seconds: 30
+Requested updates: 60
+Execution mode: OPENMP
+Configured team size: 4
+Weather sampling: interval beginning
+Spread parameters: experimental defaults
+[PASS] Complete weather-domain mapping
+
+========== INITIAL GEOGRAPHICAL STATE ==========
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Weather mapped cells: 4775972
+Historical ignitions: 157
+
+Initial state counts:
+Unburned: 4702969
+Burning: 157
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== PHYSICAL PROPAGATION ==========
+Step: 1 | Weather epoch: 1714122000 | Elapsed: 30.000000 s | Newly ignited: 18 | Total reached: 175 | Step runtime: 0.045599 s
+Step: 10 | Weather epoch: 1714122270 | Elapsed: 300.000000 s | Newly ignited: 228 | Total reached: 1702 | Step runtime: 0.045911 s
+Step: 20 | Weather epoch: 1714122570 | Elapsed: 600.000000 s | Newly ignited: 440 | Total reached: 5277 | Step runtime: 0.046129 s
+Step: 30 | Weather epoch: 1714122870 | Elapsed: 900.000000 s | Newly ignited: 504 | Total reached: 9893 | Step runtime: 0.046718 s
+Step: 40 | Weather epoch: 1714123170 | Elapsed: 1200.000000 s | Newly ignited: 544 | Total reached: 15055 | Step runtime: 0.046464 s
+Step: 50 | Weather epoch: 1714123470 | Elapsed: 1500.000000 s | Newly ignited: 577 | Total reached: 20636 | Step runtime: 0.046526 s
+Step: 60 | Weather epoch: 1714123770 | Elapsed: 1800.000000 s | Newly ignited: 656 | Total reached: 26880 | Step runtime: 0.046578 s
+
+Final state counts:
+Unburned: 4676246
+Burning: 26880
+Non-burnable: 72846
+Excluded: 4512620
+Zero-arrival cells: 157
+
+========== PHYSICAL GEOGRAPHICAL OUTPUT ==========
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k/openmp_4/fire_state.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k/openmp_4/arrival_time.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k/openmp_4/initial_ignitions.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+Exported: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/demo-runs/wildfire-42a19e1k/openmp_4/arrival_seconds.tif
+Pixel comparisons: 9288592
+Pixel mismatches: 0
+Raster alignment and read-back: PASS
+
+GEOGRAPHICAL OUTPUT VALIDATION PASSED
+
+========== CORRECTNESS SUMMARY ==========
+[PASS] Geographical barriers preserved
+[PASS] State accounting
+[PASS] Arrival timestep validity
+[PASS] Persistent historical ignitions
+[PASS] Cumulative ignition accounting
+[PASS] Physical elapsed time
+
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 26723
+Final burning cells: 26880
+Final unburned cells: 4676246
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.296566
+Weather snapshot seconds: 0.000102
+Propagation seconds: 2.774457
+Simulation loop seconds: 2.774919
+Final audit seconds: 0.042565
+Geographical output enabled: YES
+Geographical output seconds: 0.645148
+Physical model calibration: EXPERIMENTAL
+
+HISTORICAL ENVIRONMENTAL SIMULATION PASSED

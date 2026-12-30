@@ -156,3 +156,35 @@ The missing-file GDAL error message during
 negative testing is expected.
 
 See [Experiment 002](../docs/EXPERIMENT_002.md).
+
+## CPU runner closure - 2026-12-30
+
+The current combined Release build enables GDAL,
+OpenMP, MPI and optional Python runner regression tests.
+
+The complete configuration registers 26 CTest entries:
+
+- 25 existing computational regression entries.
+- One Python orchestration regression entry containing
+  12 individually executed test cases.
+
+All 26 entries and all 12 Python cases passed.
+
+The Python cases cover historical log acceptance,
+incorrect burning-cell counts, incomplete updates,
+missing correctness markers, obsolete log fields,
+missing fields, duplicate fields, CPU exporter directory
+ownership, MPI directory creation and reconstruction
+reference-file correctness.
+
+Run independently:
+
+    python3 tests/test_project_runner.py
+
+The CMake option WILDFIRE_ENABLE_RUNNER_TESTS enables
+CTest registration. It defaults to OFF for standalone
+C++ builds and is enabled by the universal runner.
+
+The mocked orchestration tests do not replace actual
+simulation validation. Real geographical equivalence
+was established by the uninterrupted demonstration.

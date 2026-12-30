@@ -104,6 +104,7 @@ def build_and_test():
         "-B", BUILD,
         "-DCMAKE_BUILD_TYPE=Release",
         "-DBUILD_TESTING=ON",
+        "-DWILDFIRE_ENABLE_RUNNER_TESTS=ON",
         "-DWILDFIRE_ENABLE_OPENMP=ON",
         "-DWILDFIRE_ENABLE_MPI=ON",
         "-DWILDFIRE_ENABLE_GDAL=ON",
@@ -224,8 +225,20 @@ def read_field(log, key):
 def historical_check(log):
 
     require(
-        int(read_field(log, "Final reached cells")) == 26880,
+        int(read_field(log, "Final burning cells")) == 26880,
         f"Unexpected historical result: {log}"
+    )
+
+    require(
+        int(read_field(log, "Completed updates"))
+        == int(DURATION) // int(DT),
+        f"Incomplete historical simulation: {log}"
+    )
+
+    require(
+        "MPI HISTORICAL ENVIRONMENTAL SIMULATION PASSED"
+        in log.read_text(encoding="utf-8"),
+        f"MPI historical correctness audit missing: {log}"
     )
 
 
@@ -318,9 +331,10 @@ def verify_geographical_outputs(output):
 
     mpi = output / "mpi_4"
 
-    for directory in (sequential, openmp, mpi):
-
-        directory.mkdir()
+    # CPU geographical exporters create their own output
+    # directories and reject existing directories.
+    # MPI writes files using a prefix inside its directory.
+    mpi.mkdir()
 
     run(
         cpu_command([sequential]),
@@ -352,7 +366,7 @@ def verify_geographical_outputs(output):
         ROOT / "scripts/reconstruct_mpi_geotiffs.py",
         "--grid", GRID,
         "--prefix", prefix,
-        "--reference", sequential,
+        "--reference", sequential / "fire_state.tif",
         "--output", reconstructed,
         "--dt", DT,
         "--duration", DURATION,

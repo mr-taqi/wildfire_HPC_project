@@ -1113,3 +1113,28 @@ Next: CUDA GPU allocation verification and independent
 GPU execution implementation.
 
 Physical model calibration remains experimental.
+
+## CPU runner closure - 2026-12-30
+
+Completed:
+
+- Corrected historical MPI runner log validation.
+- Corrected CPU and MPI output directory handling.
+- Corrected MPI reconstruction reference raster path.
+- Added 12 permanent Python regression tests.
+- Registered the Python suite with CTest.
+- Passed all 26 combined CTest entries.
+- Completed an uninterrupted CPU demonstration.
+- Verified 74,308,736 comparisons with zero mismatches.
+- Completed all twenty demonstration benchmark executions.
+- Preserved checksummed demonstration evidence.
+
+The MPI baseline remains v0.4.0-mpi-environmental.
+
+Next development stage: complete CUDA environmental
+wildfire implementation, correctness validation,
+formal benchmarking and universal runner integration.
+
+The CUDA numerical smoke test is already validated
+on PARAM NVIDIA A100 80GB, job 196770. Full CUDA
+wildfire computational equivalence remains pending.

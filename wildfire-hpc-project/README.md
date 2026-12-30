@@ -260,3 +260,33 @@ and do not overwrite the formal experimental evidence.
 Local demonstrations are not replacements for formal multi-node
 PARAM experiments. The PARAM benchmark scripts and recorded
 measurements remain in the Experiment 010 evidence directory.
+
+## CPU runner closure - 2026-12-30
+
+The universal CPU runner now includes permanent Python
+orchestration regression tests.
+
+The combined Release configuration passed all 26 CTest
+entries, including the new suite of 12 Python tests.
+
+The uninterrupted local demonstration completed:
+
+- Sequential, OpenMP and MPI historical execution.
+- MPI GeoTIFF reconstruction.
+- 74,308,736 raster-value comparisons with zero mismatches.
+- Historical reached-cell count: 26,880.
+- Ten benchmark configurations and twenty executions.
+- Automatic CSV and benchmark figure generation.
+
+Run the permanent orchestration tests independently:
+
+    python3 tests/test_project_runner.py
+
+Run the complete local demonstration:
+
+    python3 scripts/run_project.py --repeats 1
+
+The CUDA backend is not yet integrated.
+
+See docs/experiments/010_runner_evidence for preserved
+demonstration evidence and SHA-256 checksums.

@@ -371,3 +371,58 @@ demonstrated within the authorized experimental resource limits.
 
 The next development phase introduces CUDA as a separate
 execution implementation.
+
+## CPU runner closure - 2026-12-30
+
+A follow-up runner integration checkpoint was completed
+without changing the validated MPI computational engine.
+
+Three corrections:
+
+1. Historical log validation reads Final burning cells,
+   checks the completed update count and requires the
+   MPI historical correctness marker.
+2. Sequential and OpenMP exporters create their own
+   output directories. Only the MPI parent output
+   directory is created beforehand.
+3. MPI GeoTIFF reconstruction uses the sequential
+   fire_state.tif raster as its geographical reference.
+
+Twelve permanent Python regression cases passed.
+The combined CTest configuration passed 26/26 entries.
+
+The uninterrupted historical demonstration completed
+60 updates over 1,800 simulated seconds.
+
+Geographical equivalence:
+
+- Raster pixels: 9,288,592.
+- Compared arrays per parallel backend: 4.
+- Parallel backends: 2.
+- Total comparisons: 74,308,736.
+- Numerical mismatches: 0.
+- Historical reached cells: 26,880.
+
+Local demonstration propagation runtimes:
+
+| Backend | Workers | Seconds |
+| --- | ---: | ---: |
+| Sequential | 1 | 7.722693 |
+| OpenMP | 1 | 7.702727 |
+| OpenMP | 2 | 4.396238 |
+| OpenMP | 4 | 2.776135 |
+| MPI | 1 | 8.105924 |
+| MPI | 2 | 4.534440 |
+| MPI | 4 | 2.813521 |
+
+OpenMP four-thread speedup: 2.782x relative to sequential.
+
+MPI four-rank speedup: 2.881x relative to one MPI rank.
+
+MPI weak-scaling efficiency at four ranks: 94.73%.
+
+These single-measurement local demonstration results
+supplement rather than replace the formal Experiment
+010 benchmark results.
+
+Preserved evidence: 010_runner_evidence/

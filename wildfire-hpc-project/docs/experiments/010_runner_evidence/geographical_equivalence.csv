@@ -1,0 +1,9 @@
+backend,array,comparisons,mismatches
+openmp_4,fire_state.tif,9288592,0
+mpi_4,fire_state.tif,9288592,0
+openmp_4,arrival_time.tif,9288592,0
+mpi_4,arrival_time.tif,9288592,0
+openmp_4,arrival_seconds.tif,9288592,0
+mpi_4,arrival_seconds.tif,9288592,0
+openmp_4,initial_ignitions.tif,9288592,0
+mpi_4,initial_ignitions.tif,9288592,0
