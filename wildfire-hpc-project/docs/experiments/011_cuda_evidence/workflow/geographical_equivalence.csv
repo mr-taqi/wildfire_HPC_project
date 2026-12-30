@@ -1,0 +1,13 @@
+backend,array,comparisons,mismatches
+openmp,fire_state.tif,9288592,0
+openmp,arrival_time.tif,9288592,0
+openmp,arrival_seconds.tif,9288592,0
+openmp,initial_ignitions.tif,9288592,0
+mpi,fire_state.tif,9288592,0
+mpi,arrival_time.tif,9288592,0
+mpi,arrival_seconds.tif,9288592,0
+mpi,initial_ignitions.tif,9288592,0
+cuda,fire_state.tif,9288592,0
+cuda,arrival_time.tif,9288592,0
+cuda,arrival_seconds.tif,9288592,0
+cuda,initial_ignitions.tif,9288592,0

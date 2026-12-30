@@ -188,3 +188,20 @@ C++ builds and is enabled by the universal runner.
 The mocked orchestration tests do not replace actual
 simulation validation. Real geographical equivalence
 was established by the uninterrupted demonstration.
+
+## CUDA and universal workflow regression tests
+
+`test_environmental_cuda.cpp` contains permanent synthetic CPU-CUDA tests.
+Compile using `scripts/param/build_cuda.sh` and execute in an appropriate
+Slurm GPU allocation, not on login nodes.
+
+`test_cuda_workflow.py` contains fourteen Python cases covering dispatch,
+evidence integrity, malformed manifests, coverage, provenance and live
+execution protection.
+
+```bash
+python tests/test_cuda_workflow.py -v
+```
+
+The validated MacBook CPU-compatible CTest configuration passed all 27 entries.
+The CUDA C++ regression executable was independently validated on PARAM.

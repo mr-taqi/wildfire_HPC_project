@@ -1,0 +1,4 @@
+JobID                                 JobName      State ExitCode    Elapsed        NodeList 
+------------ -------------------------------- ---------- -------- ---------- --------------- 
+196913                     wildfire-cuda-live  COMPLETED      0:0   00:00:20         rdgpu01 
+196913.batch                            batch  COMPLETED      0:0   00:00:20         rdgpu01 

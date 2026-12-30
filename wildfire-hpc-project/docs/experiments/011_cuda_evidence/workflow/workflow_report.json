@@ -1,0 +1,51 @@
+{
+  "benchmark_evidence": "param-benchmark-196884",
+  "benchmark_job": 196884,
+  "cpu_reference": "build/demo-runs/wildfire-42a19e1k",
+  "formal_benchmark": {
+    "propagation_seconds": {
+      "cuda_median_seconds": 0.061908,
+      "runtime_reduction_pct": 99.49534300095326,
+      "sequential_median_seconds": 12.267342,
+      "speedup": 198.15439038573368
+    },
+    "simulation_seconds": {
+      "cuda_median_seconds": 0.061996,
+      "runtime_reduction_pct": 99.49463442389295,
+      "sequential_median_seconds": 12.267555,
+      "speedup": 197.8765565520356
+    },
+    "wall_seconds": {
+      "cuda_median_seconds": 1.59,
+      "runtime_reduction_pct": 88.32599118942731,
+      "sequential_median_seconds": 13.62,
+      "speedup": 8.566037735849056
+    }
+  },
+  "fresh_cpu_execution": false,
+  "geographical_comparisons": 111463104,
+  "geographical_mismatches": 0,
+  "input_sha256": {
+    "nainital_grid_v1.bin": "349157534b37ad1922aaf53984dc61051864c0a3b9dde65606cf0e81414498f7",
+    "nainital_weather_v1.bin": "1fa5e28bf2a3571e9a3808221f3c5154717bbcb14190b7ba83ba5adedb04ba7b"
+  },
+  "live_cuda_execution": false,
+  "mode": "IMPORTED_PARAM_CUDA_EVIDENCE",
+  "original_report_sha256": "cbd5ac711ab2a970b82b9c1f6aa868547c5e0691eeb08a3648207742abe4d84b",
+  "output_sha256": {
+    "result_arrival.bin": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+    "result_state.bin": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7"
+  },
+  "published_report_paths_normalized": true,
+  "raw_cuda_mpi_comparisons": 18577184,
+  "synthetic": {
+    "exact_discrete_comparisons": 840072,
+    "maximum_progress_error_m": 7.10543e-15,
+    "progress_comparisons": 3360288
+  },
+  "validation_evidence": "param-evidence-196876",
+  "validation_jobs": [
+    196870,
+    196876
+  ]
+}

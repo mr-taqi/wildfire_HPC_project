@@ -13,6 +13,9 @@ Software correctness, numerical consistency, numerical sensitivity, independent 
 | 006 | Controlled environmental spread-rate checks |
 | 007 | Controlled physical edge accumulation |
 | 008 | Integrated geographical environmental simulation and sensitivity |
+| 009 | OpenMP numerical equivalence and strong scaling |
+| 010 | MPI numerical equivalence, strong and weak scaling, CPU runner |
+| 011 | CUDA numerical equivalence, formal same-node benchmark and integrated workflow |
 
 Original reports remain authoritative for their own workloads.
 
@@ -58,7 +61,7 @@ These checks are not an independent reimplementation of the full physical propag
 
 Arrival statistics exclude identical initial seeds and compare only commonly reached cells; spatial differences are reported separately. The finer run is not ground truth. Numerical convergence has not been established.
 
-## Pending
+## Pending at the Experiment 008 checkpoint
 
 - Final checkpoint regression and staged archive verification.
 - Independent geographical-scale propagation verification and repeated full-array equivalence.
@@ -113,10 +116,7 @@ engineering validation entries.
 Repeated comparisons include overlapping and derived
 geographical values, not unique geographical cells.
 
-Still outstanding: CUDA numerical equivalence, independent
-observed fire extent and arrival validation, scientific spread
-calibration, uncertainty characterization and operational
-decision-support validation.
+At the Experiment 010 checkpoint, CUDA numerical equivalence was outstanding (now completed in Experiment 011 below). Independent observed fire extent and arrival validation, scientific spread calibration, uncertainty characterization and operational decision-support validation remain outstanding.
 
 See [Experiment 010](experiments/010_mpi_environmental_simulation.md).
 
@@ -153,3 +153,26 @@ No C++ simulation implementation or MPI baseline
 behaviour was changed.
 
 Evidence: experiments/010_runner_evidence/
+
+## Experiment 011: CUDA correctness and workflow validation
+
+Job 196870: 840072 exact discrete comparisons, 3360288 progress comparisons,
+maximum progress error 7.10543e-15 m (tolerance 1e-8 m), no discrete mismatches.
+Tests cover grid geometry, independent arrival, no same-step cascade,
+invalid inputs and block sizes 128, 256, 512.
+
+Job 196876: 55731552 historical numerical comparisons, zero mismatches.
+Two raw arrays match MPI byte-for-byte; four reconstructed rasters match
+sequential values and shape, CRS, transform, dtype and NoData metadata.
+
+Combined evidence mode: 111463104 geographical comparisons, zero mismatches;
+additional 18577184 raw values covered by matching hashes. These are
+overlapping representations, not independent observed fire events.
+
+Job 196913: independently compiled live workflow passed synthetic and
+historical tests; 18577184 raw reference comparisons, zero mismatches.
+
+MacBook: 27/27 CPU-compatible CTest entries and 14/14 CUDA workflow Python cases.
+The GPU C++ regression was executed separately on PARAM.
+CUDA-enabled CMake is unverified; direct GCC/NVCC is independently validated.
+Computational equivalence does not demonstrate empirical wildfire accuracy.

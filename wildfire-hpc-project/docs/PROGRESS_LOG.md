@@ -1138,3 +1138,33 @@ formal benchmarking and universal runner integration.
 The CUDA numerical smoke test is already validated
 on PARAM NVIDIA A100 80GB, job 196770. Full CUDA
 wildfire computational equivalence remains pending.
+
+## 2026-12-30 - Experiment 011 CUDA implementation
+
+Completed optional CUDA propagation, historical portable-grid application,
+portable sequential reference, GPU regression tests, PARAM direct compilation,
+full historical equivalence, formal repeated benchmarking, statistical figures,
+permanent build and Slurm scripts, imported-evidence and live runner modes,
+27/27 MacBook CTest entries, independent live deployment and selected evidence
+preservation. Original tracked CPU computational sources were preserved.
+
+Formal propagation speedup: 198.154390x. Application speedup: 8.566038x.
+Validated jobs: 196870, 196876, 196884, 196913.
+
+Remaining closure: comprehensive mathematical documentation, final audit,
+Git checkpoint. Known limitations: experimental physical calibration and
+unverified CUDA-enabled CMake compilation.
+
+## 2026-12-30 — Mathematical reference and source audit
+
+Extended the existing mathematical foundations through Experiment 011.
+Preserved earlier experimental derivations, added CUDA indexing, candidate
+compaction, memory/transfer accounting, numerical comparison counts,
+formal speedup mathematics and the cross-backend source index.
+Reviewed the 121-file source snapshot; its SHA-256 matches the MacBook
+archive. All 26 CPU/CUDA orchestration unit tests passed on the extracted
+snapshot. All 20 Python sources parsed and five PARAM scripts passed
+Bash syntax checks. See `FINAL_SOURCE_AUDIT.md` for scope and limitations.
+
+Remaining closure: verify local and staged source/evidence integrity,
+regression status, final commit, push and annotated CUDA baseline tag.

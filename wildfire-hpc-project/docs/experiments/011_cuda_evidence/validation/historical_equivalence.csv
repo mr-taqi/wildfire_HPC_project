@@ -1,0 +1,7 @@
+backend,comparison_type,array,comparisons,mismatches
+cuda,raw_binary,result_state.bin,9288592,0
+cuda,raw_binary,result_arrival.bin,9288592,0
+cuda,geotiff,fire_state.tif,9288592,0
+cuda,geotiff,arrival_time.tif,9288592,0
+cuda,geotiff,arrival_seconds.tif,9288592,0
+cuda,geotiff,initial_ignitions.tif,9288592,0

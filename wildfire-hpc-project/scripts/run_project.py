@@ -2,6 +2,14 @@
 
 """Build, test and demonstrate the validated Wildfire HPC backends."""
 
+# Explicit CUDA modes bypass the CPU-only build and imports.
+if __name__ == "__main__":
+    import sys as _cuda_sys
+    if _cuda_sys.argv[1:2] in (["cuda-evidence"], ["cuda-live"]):
+        from run_cuda_workflow import main as _cuda_main
+        _cuda_main(_cuda_sys.argv[1:])
+        raise SystemExit(0)
+
 import argparse
 import csv
 import math

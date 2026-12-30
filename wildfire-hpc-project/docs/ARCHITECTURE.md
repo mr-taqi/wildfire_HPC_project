@@ -283,3 +283,31 @@ This section supersedes earlier architecture status statements
 describing OpenMP or MPI as pending.
 
 CUDA will be developed as an independent optional backend.
+
+## Experiment 011: CUDA architecture extension
+
+The four backends share the environmental propagation and output contract.
+
+```text
+Historical grid + weather binary
+  |-- Sequential
+  |-- OpenMP
+  |-- MPI
+  `-- CUDA
+       |-- GPU candidate discovery
+       |-- Host weather sampling
+       |-- GPU directional evaluation
+       `-- Synchronous state commit
+  -> State and arrival outputs
+  -> Geographical reconstruction, equivalence and performance analysis
+```
+
+CUDA uses target-owned work, independent directional progress and read-only
+current state per update. Existing host weather sampling is reused.
+Relevant files: `include/CUDAEnvironmentalRunner.hpp`,
+`src/CUDAEnvironmentalRunner.cu`, `src/cuda_environmental_sim_main.cpp`,
+`src/portable_sequential_sim_main.cpp`, `scripts/run_cuda_workflow.py`.
+
+CUDA is optional. The direct PARAM path compiles on login02 and runs via
+Slurm on rdgpu01. The runner distinguishes imported evidence from live GPU
+execution. See [CUDA deployment](CUDA_DEPLOYMENT.md).

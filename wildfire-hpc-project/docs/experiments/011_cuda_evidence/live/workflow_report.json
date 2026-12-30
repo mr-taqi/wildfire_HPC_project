@@ -1,0 +1,42 @@
+{
+  "formal_benchmark": false,
+  "input_sha256": {
+    "nainital_grid_v1.bin": "349157534b37ad1922aaf53984dc61051864c0a3b9dde65606cf0e81414498f7",
+    "nainital_weather_v1.bin": "1fa5e28bf2a3571e9a3808221f3c5154717bbcb14190b7ba83ba5adedb04ba7b"
+  },
+  "live_cuda_execution": true,
+  "mode": "LIVE_CUDA_EXECUTION",
+  "node": "rdgpu01",
+  "output_sha256": {
+    "result_arrival.bin": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+    "result_state.bin": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7"
+  },
+  "raw_mismatches": 0,
+  "raw_reference_comparisons": 18577184,
+  "single_run_timings": {
+    "cuda": {
+      "Final audit seconds": 0.037574,
+      "Output seconds": 0.33977,
+      "Propagation seconds": 0.061986,
+      "Setup seconds": 1.040387,
+      "Simulation loop seconds": 0.062078,
+      "Weather snapshot seconds": 3.8e-05,
+      "wall_seconds": 1.5843968987464905
+    },
+    "sequential": {
+      "Final audit seconds": 0.117145,
+      "Output seconds": 0.451979,
+      "Propagation seconds": 12.266431,
+      "Setup seconds": 0.796492,
+      "Simulation loop seconds": 12.266645,
+      "Weather snapshot seconds": 9e-05,
+      "wall_seconds": 13.642079323530197
+    }
+  },
+  "slurm_job_id": "196913",
+  "synthetic": {
+    "exact_discrete_comparisons": 840072,
+    "maximum_progress_error_m": 7.10543e-15,
+    "progress_comparisons": 3360288
+  }
+}

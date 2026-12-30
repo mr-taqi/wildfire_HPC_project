@@ -703,3 +703,103 @@ if(BUILD_TESTING AND WILDFIRE_ENABLE_RUNNER_TESTS)
     )
 
 endif()
+
+# --------------------------------------------------
+# Optional CUDA environmental propagation (Experiment 011)
+# --------------------------------------------------
+
+option(
+    WILDFIRE_ENABLE_CUDA
+    "Build CUDA environmental propagation"
+    OFF
+)
+
+if(WILDFIRE_ENABLE_CUDA)
+
+    if(CMAKE_VERSION VERSION_LESS 3.18)
+        message(FATAL_ERROR "CUDA backend requires CMake 3.18 or later")
+    endif()
+
+    enable_language(CUDA)
+    find_package(CUDAToolkit REQUIRED)
+
+    add_library(wildfire_cuda STATIC
+        src/CUDAEnvironmentalRunner.cu
+    )
+
+    set_target_properties(wildfire_cuda PROPERTIES
+        CUDA_STANDARD 17
+        CUDA_STANDARD_REQUIRED ON
+        CUDA_EXTENSIONS OFF
+    )
+
+    target_link_libraries(wildfire_cuda PUBLIC
+        wildfire_core
+        CUDA::cudart
+    )
+
+    # Match the double-precision CPU arithmetic contract.
+    target_compile_options(wildfire_cuda PRIVATE
+        $<$<COMPILE_LANGUAGE:CUDA>:--fmad=false>
+        $<$<COMPILE_LANGUAGE:CUDA>:--prec-div=true>
+        $<$<COMPILE_LANGUAGE:CUDA>:--prec-sqrt=true>
+        $<$<COMPILE_LANGUAGE:CUDA>:--ftz=false>
+    )
+
+    add_executable(wildfire_cuda_environmental_sim
+        src/cuda_environmental_sim_main.cpp
+    )
+
+    target_link_libraries(wildfire_cuda_environmental_sim PRIVATE
+        wildfire_cuda
+    )
+
+    enable_project_warnings(wildfire_cuda_environmental_sim)
+
+    if(BUILD_TESTING)
+
+        add_executable(test_environmental_cuda
+            tests/test_environmental_cuda.cpp
+        )
+
+        target_link_libraries(test_environmental_cuda PRIVATE
+            wildfire_cuda
+        )
+
+        enable_project_warnings(test_environmental_cuda)
+
+        add_test(NAME test_environmental_cuda
+                 COMMAND test_environmental_cuda)
+
+        set_tests_properties(test_environmental_cuda PROPERTIES
+            TIMEOUT 180
+            LABELS "cuda"
+            RUN_SERIAL TRUE
+        )
+
+    endif()
+
+endif()
+
+# --------------------------------------------------
+# Portable sequential reference application
+# --------------------------------------------------
+
+add_executable(wildfire_portable_sequential_sim
+    src/portable_sequential_sim_main.cpp
+)
+
+target_link_libraries(wildfire_portable_sequential_sim PRIVATE
+    wildfire_core
+)
+
+enable_project_warnings(wildfire_portable_sequential_sim)
+
+# CUDA workflow orchestration tests require no GPU or CUDA Toolkit.
+if(BUILD_TESTING AND WILDFIRE_ENABLE_RUNNER_TESTS)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_test(NAME test_cuda_workflow
+             COMMAND ${Python3_EXECUTABLE}
+                     ${PROJECT_SOURCE_DIR}/tests/test_cuda_workflow.py)
+    set_tests_properties(test_cuda_workflow PROPERTIES TIMEOUT 60)
+endif()

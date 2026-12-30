@@ -1,0 +1,6 @@
+JobID                                 JobName      State ExitCode    Elapsed     MaxRSS        NodeList 
+------------ -------------------------------- ---------- -------- ---------- ---------- --------------- 
+196870              wildfire-cuda-equivalence  COMPLETED      0:0   00:00:03                    rdgpu01 
+196870.batch                            batch  COMPLETED      0:0   00:00:03          0         rdgpu01 
+196876               wildfire-cuda-historical  COMPLETED      0:0   00:00:04                    rdgpu01 
+196876.batch                            batch  COMPLETED      0:0   00:00:04          0         rdgpu01 

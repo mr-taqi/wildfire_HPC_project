@@ -1,11 +1,13 @@
 # Mathematical Foundations of Wildfire Prediction Using HPC
 
 **Study area:** Nainital district, Uttarakhand, India
-**Version:** 1.0
-**Development coverage:** Foundation through Experiment 007
-**Date:** 26 December 2026
+**Version:** 2.0
+**Development coverage:** Foundation through Experiment 011 (Sequential, OpenMP, MPI and CUDA)
+**Date:** 30 December 2026
 
 ---
+
+> **Reading note:** Parts I–III retain their historical experimental context. The final CUDA and cross-backend mathematics are in Part IV (sections 69–81); earlier future-work statements about HPC are superseded by the completed experiments, not by claims of physical forecasting accuracy.
 
 ## 1. Purpose
 
@@ -4152,3 +4154,589 @@ the median is (4+6)/2 = 5 seconds.
 
 The general benchmark analysis uses the statistical median
 function, supporting both odd and even sample counts.
+---
+
+# Part IV — CUDA, integrated validation and final mathematical reference (Experiment 011)
+
+**Status:** implemented and validated for the historical workload on 30 December 2026.
+The formulas in this part supplement rather than replace Parts I–III. Earlier
+sections describe the dates and experimental status of their original checkpoints.
+
+## 69. One mathematical model, four execution backends
+
+The physical input and transition rule do not depend on the execution backend.
+Sequential is the reference; OpenMP distributes target work among threads;
+MPI assigns contiguous rows and exchanges halos; CUDA assigns target work
+to GPU threads, with weather sampled on the host. The parallel backends are
+separate implementations, not a demonstrated hybrid MPI–CUDA or MPI–OpenMP run.
+
+For target $i=rC+c$ and incoming direction $d$, the source coordinates are
+$(r-\Delta r_d,c-\Delta c_d)$. The actual direction order in both the CPU
+and CUDA environmental runners is:
+
+| d | row offset | column offset | Source-to-target direction |
+|---:|---:|---:|---|
+| 0 | -1 | 0 | North |
+| 1 | 0 | 1 | East |
+| 2 | 1 | 0 | South |
+| 3 | 0 | -1 | West |
+| 4 | -1 | 1 | Northeast |
+| 5 | 1 | 1 | Southeast |
+| 6 | 1 | -1 | Southwest |
+| 7 | -1 | -1 | Northwest |
+
+All reads used for propagation belong to the current state. The state/fuel
+relationship is checked: Unburned, Burning and Burned are traversable and
+require positive fuel factor; NonBurnable requires zero fuel factor.
+Only Burning sources propagate, only Unburned targets ignite. Excluded cells
+remain outside the simulated geographical domain.
+
+For a valid source and target, the source-to-target metric distance and
+along-edge weather/terrain terms are:
+
+$$
+D=\sqrt{(\Delta c\,dx)^2+(-\Delta r\,dy)^2},
+\quad
+W_\parallel=\frac{u_g\Delta c\,dx-v_g\Delta r\,dy}{D},
+\quad
+G=\frac{z_t-z_s}{D}.
+$$
+
+The same provisional rate equation in `EnvironmentalSpread::evaluate` is
+implemented in the CUDA `evaluate` kernel:
+
+$$
+E(x)=\exp(\min(10,\max(-10,x))),
+\quad
+R=\min(R_{\max},R_0 F_{f,t} E(k_w W_\parallel)
+E(k_s G) E(k_h(RH_{\rm ref}-RH)/100)).
+$$
+
+Units and default parameters are given in section 19. The target fuel factor
+multiplies the rate; the source fuel factor is an eligibility condition.
+For a diagonal edge both adjacent cardinal corner cells must be traversable;
+$W=\sqrt{u_g^2+v_g^2}\ge1$ m/s, $W_\parallel>0$ and
+
+$$
+W_\parallel/W+10^{-12}\ge\cos(45^\circ).
+$$
+
+For example, on a square cell with eastward and northward wind components
+both 3 m/s, a northeast edge is aligned with the wind:
+$W_\parallel=W=\sqrt{18}$ m/s, so the angular criterion passes, if the
+corner and fuel conditions also pass. A calm diagonal does not qualify.
+The tolerance is dimensionless and does not waive the positive projection
+or wind-speed condition.
+
+The per-edge progress update and ignition predicate are:
+
+$$
+P_{i,d}^{k+1}=
+\begin{cases}
+\min(D,P_{i,d}^k+R_{i,d}^k\Delta t),&\text{eligible burning source},\\
+P_{i,d}^k,&\text{otherwise},
+\end{cases}
+\qquad
+I_i=\mathbf 1_{\{\exists d:P_{i,d}^{k+1}+10^{-9}\ge D_d
+\text{ on an evaluated eligible edge}\}}.
+$$
+
+The ignition tolerance is in metres; progress on an ineligible edge pauses.
+A target's incoming progress values are not summed. The new state of a
+candidate is Burning if any evaluated eligible incoming edge completes;
+otherwise the old state is preserved. The first-arrival index is set to
+$k+1$ only when the previous arrival is Unreached. The simulation starts
+with timestep zero and samples weather at $t_0+k\Delta t$.
+
+Worked controlled example (`tests/test_environmental_cuda.cpp`, `controlled`):
+a flat 1 × 3 grid with 30 m cells, neutral weather, forest and 30 s updates
+adds 3 m each update. Cell 0 is initially burning; cell 1 reaches 30 m at
+step 10 (300 s); cell 2 reaches 30 m at step 20 (600 s). Cell 1 does not
+propagate during its own ignition update. This is an exact test of the
+discrete model, not a measured real wildfire.
+
+Implementation: `src/EnvironmentalSpread.cpp`, `src/EnvironmentalRunner.cpp`,
+`src/MPIEnvironmentalRunner.cpp`, `src/CUDAEnvironmentalRunner.cu` (`discover`,
+`evaluate`, `commit`, `Impl::advance`); `include/EnvironmentalSpread.hpp`.
+
+## 70. GPU execution geometry and indexing
+
+CUDA uses a one-dimensional launch. For a kernel with $B$ threads per
+block, block index $b$ and thread index $j$:
+
+$$
+i=bB+j,\qquad 0\le j<B,\qquad
+L=\left\lceil\frac{n}{B}\right\rceil
+=\left\lfloor\frac{n-1}{B}\right\rfloor+1\quad(n>0).
+$$
+
+The final block may contain threads outside the logical input range. Each
+kernel returns immediately if its index is out of bounds. Zero-candidate
+evaluation and commit launches are skipped. For discovery, $n=N=RC$;
+for evaluation and commit, $n=Q_k$, the candidate count in update $k$.
+The block size defaults to 256, with synthetic tests at 128, 256 and 512.
+
+For the full geographical discovery launch:
+
+| B | Blocks | Launched thread slots | Out-of-range slots |
+|---:|---:|---:|---:|
+| 128 | 72,568 | 9,288,704 | 112 |
+| 256 | 36,284 | 9,288,704 | 112 |
+| 512 | 18,142 | 9,288,704 | 112 |
+
+Example: block 10, thread 5, B=256 gives index 2565, corresponding to
+raster row 0, column 2565. In evaluation this same index denotes an entry
+in the compact candidate array, not necessarily geographical cell 2565.
+The candidate's `target` field supplies the global cell index.
+
+Theoretical launch padding is not a measured occupancy or GPU utilization
+percentage. Occupancy depends on registers, shared memory, hardware limits
+and scheduling, and was not profiled in this experiment.
+
+Implementation: `CUDAEnvironmentalRunner::Impl::blocks`, the three CUDA
+kernels, and `include/CUDAEnvironmentalRunner.hpp`.
+
+## 71. Candidate compaction and deterministic ordering
+
+Define the discovery indicator
+
+$$
+q_i^k=\mathbf 1_{\{S_i^k=\mathrm{Unburned}\}}
+       \mathbf 1_{\{\exists j\in\mathcal N_8(i):S_j^k=\mathrm{Burning}\}},
+\qquad Q_k=\sum_{i=0}^{N-1} q_i^k.
+$$
+
+Discovery checks the eight neighbouring locations for a Burning source.
+This is a broader predicate than eligible spread: a discovered candidate
+can later have every edge rejected, for instance because of diagonal wind.
+The count satisfies $0\le Q_k\le N$. Each candidate thread atomically
+increments the count and writes its target index into the old count's
+position. GPU execution order is not guaranteed, so the host sorts the
+indices in ascending order before invoking the existing weather provider.
+
+Example: candidates 17, 2, 9 could be compacted in that order, then become
+2, 9, 17 before weather sampling. The sort does not change the candidate
+set. `test_environmental_cuda.cpp` checks CPU and GPU weather invocation
+order at every general-case step.
+
+A distinct target owns eight progress entries:
+
+$$
+\operatorname{slot}(i,d)=8i+d,\qquad d=0,\ldots,7.
+$$
+
+For $i=2565$, the first and last slots are 20,520 and 20,527. Two distinct
+target indices have non-overlapping progress ranges. The per-step newly
+ignited count is $\sum_i I_i$, accumulated with an integer atomic addition;
+discovery and error flags also use atomic operations. The count is not a
+floating-point reduction.
+
+## 72. Synchronous staged commit and failure boundaries
+
+CUDA first discovers candidates from the current state, downloads candidate
+IDs and samples weather, then calculates pending directional updates.
+It checks errors before copying current state into the next buffer and
+committing valid updates. After commit completion, the buffers swap and
+the completed-step counter increases by one.
+
+$$
+(S^{k+1},A^{k+1},P^{k+1})=
+\operatorname{Commit}(S^k,A^k,P^k,\operatorname{Pending}^k).
+$$
+
+An invalid weather sample or invalid computed spread result is rejected
+before commit. A device/runtime failure during commit makes the runner
+unusable; the code does not promise transaction recovery from arbitrary
+hardware failures. An empty candidate step still advances the clock
+and preserves the existing state. At update 60, elapsed time is
+$60(30)=1800$ s.
+
+This distinction matters: target ownership prevents conflicting writes
+to progress/state and double buffering prevents same-step propagation;
+neither alone means arbitrary failures are recoverable.
+
+## 73. Device memory, layout and transfer calculations
+
+Let $N=9,288,592$. Cell state is one byte (`CellState`); arrival is four
+bytes (`ArrivalTime`); progress uses eight Float64 values per target;
+candidate indices are UInt32. Fixed explicitly allocated device payload,
+excluding environment structure storage and candidate/pending capacity:
+
+| Array | Formula | Bytes at historical N |
+|---|---|---:|
+| Current and next state | $2N$ | 18,577,184 |
+| Persistent arrivals | $4N$ | 37,154,368 |
+| Directional progress | $8N(8)$ | 594,469,888 |
+| Candidate ID capacity | $4N$ | 37,154,368 |
+| Three unsigned counters (4 bytes each on validated ABI) | $3(4)$ | 12 |
+| Fixed subtotal | $74N+12$ | 687,355,820 |
+
+The fixed subtotal is approximately 655.51 MiB. Let $e$ denote
+`sizeof(EnvironmentalCell)`, $c$ denote `sizeof(Candidate)`, $p$ denote
+`sizeof(Pending)`, and $Q_{\max}$ be the maximum candidate count so far.
+Then the explicit device allocation model after initialization is
+
+$$
+M_{\rm device}=74N+12+Ne+Q_{\max}(c+p).
+$$
+
+Actual allocated capacities may be larger than the current count because
+`DeviceBuffer::reserve` grows and reuses buffers. The formula excludes
+CUDA context/runtime overhead, host allocations, allocator bookkeeping
+and temporary overlap during buffer growth. It is not a measurement of
+peak GPU memory. C++ structures may contain padding, so do not substitute
+the sum of their member sizes for `sizeof` without checking the ABI.
+
+For illustration only, with 16-byte `EnvironmentalCell`, 32-byte `Candidate`
+and 72-byte `Pending` layouts, the base including environment is
+$90N+12=835,973,292$ bytes (about 797.25 MiB); a candidate capacity of
+1,000 adds $104,000$ bytes. The structure sizes and candidate capacity in
+this example are assumptions, not measured job telemetry.
+
+Host–device movement per nonempty successful update includes $4Q_k$ bytes
+of IDs device-to-host, $cQ_k$ bytes of sampled candidate data host-to-device,
+and three 4-byte counters downloaded after each of discovery, evaluation
+and commit (36 bytes total). This gives a logical payload estimate of
+
+$$
+V_{\rm PCIe,k}=(4+c)Q_k+36.
+$$
+
+The state copy is device-to-device, $N$ bytes per update, and is not
+PCIe traffic. Initial uploads include two state arrays, arrivals and
+environment. Final download returns $N+4N=5N=46,442,960$ bytes for state
+and arrival; synthetic `download(true)` also returns $64N$ bytes of
+progress. The historical application uses `download()` without progress.
+These calculations exclude synchronization and runtime overhead, and
+are not measured PCIe throughput.
+
+Implementation: `DeviceBuffer`, `Candidate`, `Pending`,
+`CUDAEnvironmentalRunner::Impl`, and `download` in
+`src/CUDAEnvironmentalRunner.cu`; `include/EnvironmentalRunner.hpp`,
+`include/CellState.hpp`, `include/FireState.hpp`.
+
+## 74. Work complexity, parallelism and bottlenecks
+
+Discovery inspects at most eight neighbours per cell, so work is $O(N)$
+per update. With $Q_k$ candidates, evaluation and commit have $O(Q_k)$
+bounded directional work. Host sorting contributes $O(Q_k\log Q_k)$;
+weather sampling searches the sorted mapping of $M$ mapped cells and
+performs bounded interpolation, contributing $O(Q_k\log M)$.
+The full next-state device copy is $O(N)$. An indicative total work bound is
+
+$$
+O\left(KN+\sum_{k=0}^{K-1}Q_k(1+\log Q_k+\log M)\right)
+$$
+
+with the sorting term interpreted as zero for an empty candidate set.
+This excludes setup, I/O, library internals and hardware/runtime overhead.
+
+For the historical run $KN=60(9,288,592)=557,315,520$ discovery
+cell positions. This count is not the number of floating-point operations
+or active fire edges. The host weather path and global state copy remain
+even with GPU execution; compaction avoids launching one rate-evaluation
+thread for every geographical cell when only a small front is active.
+There is no measured kernel-level FLOP rate, occupancy, bandwidth,
+multi-GPU strong scaling or GPU weak scaling result.
+
+## 75. Precision, error bounds and equivalence accounting
+
+Float64 arithmetic is used for progress and spread quantities. The validated
+NVCC build uses `--fmad=false --prec-div=true --prec-sqrt=true --ftz=false`.
+A fused multiply-add computes $a b+c$ with a single rounding, whereas
+separate multiplication and addition can round twice. Disabling contraction
+reduces differences in the tested arithmetic path; transcendental functions
+and other platform differences may still differ numerically. The flags do
+not guarantee universal bitwise equivalence of every floating-point value.
+
+Synthetic validation explicitly compares state and arrival values exactly
+and progress values with an absolute tolerance:
+
+$$
+e_{i,d}=|P^{CPU}_{i,d}-P^{GPU}_{i,d}|,
+\qquad e_{i,d}\le10^{-8}\ \mathrm m.
+$$
+
+Observed maximum progress error is $7.10543\times10^{-15}$ m, or about
+$7.11\times10^{-7}$ of the tolerance. The ignition tolerance $10^{-9}$ m
+is separate from the progress-equivalence tolerance. Exact state/arrival
+checks remain necessary; passing a floating-point tolerance alone would
+not prove identical ignition times.
+
+The count is derived from `test_environmental_cuda.cpp::compare`, not
+estimated. Each call compares two discrete and eight progress values
+per cell. General cases compare initial state plus all steps, and changing
+weather cases add a rejected-step comparison. The rejection test contributes
+three more cell positions; independent controlled assertions are not
+included in these counters.
+
+$$
+Q_{\rm test}=3+3(13)+4(42)+6(4)+3(31)(37)(122)=420036.
+$$
+
+Thus $2Q_{\rm test}=840072$ exact discrete comparisons,
+$8Q_{\rm test}=3360288$ progress comparisons, and the total is 4,200,360.
+All passed on PARAM job 196870 and were reproduced in job 196913.
+
+For each numerical output array, the historical mismatch count is
+
+$$
+M(A,B)=\sum_{i=0}^{N-1}\mathbf 1_{A_i\ne B_i}.
+$$
+
+| Verification operation | Formula | Values covered | Mismatches |
+|---|---|---:|---:|
+| Historical CPU–CUDA raw arrays | $2N$ | 18,577,184 | 0 |
+| Historical CPU–CUDA GeoTIFF arrays | $4N$ | 37,154,368 | 0 |
+| Historical CUDA audit total | $6N$ | 55,731,552 | 0 |
+| Four-backend workflow raster comparisons | $3(4N)$ | 111,463,104 | 0 |
+| Additional raw identity coverage in workflow | $2N$ | 18,577,184 | 0 |
+| Combined historical workflow coverage | $14N$ | 130,040,288 | 0 |
+
+The workflow checks raw files against the trusted reference hashes rather
+than performing a new element-by-element raw comparison; the earlier
+historical audit directly compared raw values. SHA-256 produces a 256-bit
+(32-byte, 64 hexadecimal character) digest for a byte sequence. Matching
+the trusted digest and expected file length is strong practical evidence
+of identity, not a mathematical proof that collisions cannot exist.
+Hashing is an integrity mechanism, not encryption or numerical accuracy.
+
+The fire-state output is $N$ bytes and the arrival output $4N$ bytes,
+both little-endian portable arrays. Raster metadata (dimensions, CRS,
+transform, dtype and NoData) also matches. Counts across stages repeat
+the same geographical values and represent verification operations, not
+independent observations. Do not add the historical audit, combined
+workflow and live workflow as if they were independent scientific samples.
+
+Implementation: `tests/test_environmental_cuda.cpp`,
+`scripts/run_cuda_workflow.py` (`digest`, `verify_manifest`, `verify_outputs`,
+`compare_geography`, `synthetic_log`), `scripts/reconstruct_mpi_geotiffs.py`.
+
+## 76. Formal CUDA performance mathematics
+
+The actual benchmark (job 196884) uses five measured repetitions per
+backend, after one warmup per backend, on the same PARAM `rdgpu01` node:
+Intel Xeon Gold 6240R versus one NVIDIA A100 80GB PCIe. Both use the same
+historical input and output identities. The CPU is the portable sequential
+application, not the MacBook measurement and not MPI rank 1.
+Execution order alternates. The node was not explicitly exclusive and CPU
+affinity was not explicitly pinned.
+
+Let $\widetilde T$ be the median of the five measured positive runtimes.
+For each timing scope $m$,
+
+$$
+S_m=\frac{\widetilde T_{\rm CPU,m}}{\widetilde T_{\rm CUDA,m}},
+\qquad
+R_m=100\left(1-\frac{\widetilde T_{\rm CUDA,m}}
+{\widetilde T_{\rm CPU,m}}\right)=100(1-1/S_m).
+$$
+
+| Timing scope | CPU median (s) | CUDA median (s) | Speedup | Reduction (%) |
+|---|---:|---:|---:|---:|
+| Propagation | 12.267342 | 0.061908 | 198.154390 | 99.495343 |
+| Simulation loop | 12.267555 | 0.061996 | 197.876557 | 99.494634 |
+| Application wall time | 13.620 | 1.590 | 8.566038 | 88.325991 |
+
+The five measured propagation observations (seconds) are:
+
+| Repetition | Sequential | CUDA |
+|---:|---:|---:|
+| 1 | 12.272003 | 0.062529 |
+| 2 | 12.312217 | 0.061034 |
+| 3 | 12.256427 | 0.061908 |
+| 4 | 12.255980 | 0.060984 |
+| 5 | 12.267342 | 0.062085 |
+
+Warmups 12.249865 s and 0.061530 s are excluded. From sections 60 and
+MPI statistics, using the sample standard deviation ($n-1$ denominator):
+
+| Statistic | CPU | CUDA |
+|---|---:|---:|
+| Mean (s) | 12.2727938 | 0.061708 |
+| Sample standard deviation (s) | 0.0231036372 | 0.0006772411 |
+| CV (%) | 0.188251 | 1.097493 |
+| Minimum (s) | 12.255980 | 0.060984 |
+| Maximum (s) | 12.312217 | 0.062529 |
+
+These are descriptive statistics, not confidence intervals or a guarantee of
+future performance. All twelve warmup/measured executions verified the
+state and arrival reference hashes. Formal measurements and regenerated
+statistics are in `experiments/011_cuda_evidence/benchmark/`.
+
+The CUDA propagation timer includes candidate discovery, host weather
+sampling, sorting, transfers, evaluation, commit and synchronization.
+It is not isolated GPU kernel timing. The simulation loop includes weather
+snapshot generation and loop overhead. Application wall time also includes
+setup, audit, output and process overhead. Separate phase medians need not
+sum to the median complete wall time. Do not derive thread efficiency by
+dividing 198.15 by the number of CUDA threads or GPU cores; the CPU/GPU
+comparison is heterogeneous and is not a homogeneous $P$-worker scaling run.
+
+Implementation: `src/cuda_environmental_sim_main.cpp`,
+`src/portable_sequential_sim_main.cpp`, `scripts/param/cuda_benchmark.slurm`,
+`scripts/analyze_cuda_benchmarks.py`, `scripts/run_cuda_workflow.py`.
+
+## 77. Amdahl-style interpretation and modelled-time ratio
+
+The actual formal application acceleration is 8.566038, much smaller
+than the propagation acceleration. To illustrate Amdahl's law (not an
+implemented model or an independent measurement), define the approximate
+CPU propagation fraction using the separate medians:
+
+$$
+f=12.267342/13.620\approx0.900686,\qquad
+S_{\rm ideal}=\frac{1}{(1-f)+f/198.154390}\approx9.63.
+$$
+
+This illustration assumes unchanged non-propagation costs. The observed
+application speedup is 8.57, not 9.63, because actual setup, audit and
+output costs change and phase medians are not exactly additive. The
+infinite-acceleration ideal limit for this estimated fraction is
+$1/(1-f)\approx10.07$. This is not a hard bound on redesigned code,
+only an illustrative fixed-cost model.
+
+Simulated-duration-to-computation ratios are distinct from CPU–GPU speedup:
+
+$$
+F_{\rm propagation}=1800/0.061908\approx29075.40,\qquad
+F_{\rm app}=1800/1.590\approx1132.08.
+$$
+
+This describes how quickly the experimental scenario was computed, not
+how accurately it predicts fire arrival, not forecast lead time, and not
+the time available for evacuation. The numerical scenario is not an
+operational emergency-response model.
+
+Independent live job 196913 produced 0.061986 s CUDA propagation time.
+Its relative difference from the formal median is
+$100(0.061986-0.061908)/0.061908\approx0.1260\%$.
+It corroborates the benchmark but is a single execution and does not
+replace the formal sample.
+
+## 78. Final geographical accounting and arrival example
+
+At completion of the 30-second-step historical scenario:
+
+$$
+N=4512620+72846+4676246+26880=9288592.
+$$
+
+Initial burnable population is $4702969+157=4703126$.
+New ignitions are $26880-157=26723$.
+The modelled reached fraction of burnable cells is
+
+$$
+f_B=26880/4703126\approx0.00571535
+$$
+
+or approximately 0.5715%. The denominator is burnable cells, not all grid
+cells. A projected reached-cell area estimate is
+
+$$
+A=26880(28.84150982418994)(28.84301967413907)/10^6
+\approx22.3608\ \mathrm{km^2}.
+$$
+
+These are reached model cells, not independently observed burned area.
+The model does not implement burnout in the tested scenario.
+
+For arrival step 20, the reported elapsed arrival is $20(30)=600$ s;
+the corresponding model clock is 09:10 UTC on 26 April 2024 (14:40 IST).
+Initial ignitions have elapsed time 0, while excluded/non-burnable/
+unreached/unknown values remain negative sentinels, not negative physical
+arrival durations.
+
+## 79. Supplementary data-preparation mathematics and distinctions
+
+These are small source-level operations supplementing the earlier chapters.
+
+- `scripts/preprocess_era5.py::read_weather_file` applies available GDAL
+  scale and offset: $x_{\rm decoded}=x_{\rm stored}s+o$, after reading
+  and validating the values. For example, a hypothetical stored 1000,
+  scale 0.01 and offset 250 yields 260 K. This is an illustrative encoding,
+  not a claimed ERA5 metadata value from the dataset. The preprocessing
+  computes atmospheric RH without clipping, preserving supersaturation
+  for diagnostics. The spread runner separately rejects candidate
+  humidity outside [0,100] or non-finite values before state commit.
+- `scripts/landcover_analysis.py` and `scripts/fuel_classification.py`
+  compute class pixel counts $n_c=\sum_i\mathbf1_{valid_i\land class_i=c}$
+  and $100 n_c/N_{\rm valid}$ (four decimal places in exported statistics).
+  On a hypothetical 1000-valid-cell raster with 250 forest pixels the
+  fraction is 25%. A pixel-count fraction of a geographic lat/lon raster
+  is not automatically an area-weighted district fraction.
+- The ERA5 mapping stores a UInt8 northwest node index; for a weather grid
+  with $C_w=8$, the four flattened node offsets are $j,j+1,j+C_w,j+C_w+1$.
+  Example $j=9$ gives 9, 10, 17, 18. Native weather arrays have flattened
+  time-major position $(hR_w+r_w)C_w+c_w$. The fixed weather binary size
+  $36+8H+32HR_wC_w+21M$ evaluates to 100,888,344 bytes, as in section 28.
+  Coordinate and interpolation transforms are delegated to GDAL/PROJ and
+  the project's explicit interpolation functions.
+- Absolute arrival disagreement and IoU in Experiment 008 compare numerical
+  discretizations (30, 15, 10 s), not simulated versus observed wildfire
+  perimeters. The common propagated set excludes time-zero ignitions.
+  Formulas in sections 49–51 apply without modification to those comparisons.
+- MPI weak scaling (`src/mpi_weak_scaling_main.cpp`) constructs 512 × 1024
+  cells per rank, 60 updates, four ignitions per local tile and excluded
+  first/last tile rows. For four ranks the domain contains 2,097,152 cells
+  and 16 initial ignitions. This is not the Nainital strong-scaling workload.
+- CPU demonstration benchmarking (`scripts/run_project.py`) uses sequential
+  for the OpenMP baseline, one MPI rank for MPI strong scaling and one rank
+  of the separate synthetic case for MPI weak scaling. Weak efficiency is
+  $100\widetilde T_1/\widetilde T_p$, without an extra division by $p$.
+  These demonstration runtimes are not substitutes for formal benchmarks.
+
+## 80. Consolidated formula-to-source index
+
+This index locates the main project-authored mathematical operations.
+Earlier numbered sections contain derivations and examples. C++ standard
+library, GDAL, PROJ, NumPy, MPI and CUDA library internals are dependencies;
+their full internal algorithms are not reimplemented or reverse-engineered
+by the project.
+
+| Concept | Mathematical section | Implementation |
+|---|---|---|
+| Cell counts, row-major indexing, bounds | 3, 38, 56, 69–70 | `src/Grid.cpp`, `include/Grid.hpp`, CUDA kernels |
+| CRS and affine position/area | 4, 40, 46 | `scripts/map_firms_observations.py`, `src/GeoRaster.cpp`, `scripts/visualize_environmental_simulation.py` |
+| Terrain gradient and elevation | 5, 18–19, 39 | `src/GeoInitialization.cpp`, `src/EnvironmentalSpread.cpp` |
+| Fuel mapping and class fractions | 6, 41, 79 | `configs/fuel_classes.yaml`, `scripts/fuel_classification.py`, `scripts/landcover_analysis.py` |
+| Historical ignition selection and deduplication | 7, 78 | `scripts/select_firms_ignitions.py`, `src/HistoricalIgnition.cpp` |
+| Cardinal automaton, BFS, arrival | 8–10 | `src/SpreadModel.cpp`, `src/SequentialRunner.cpp`, `src/FireState.cpp`, `tests/test_arrival_time.cpp` |
+| Weather data decoding and derived variables | 11–13, 79 | `scripts/preprocess_era5.py`, `src/WeatherData.cpp` |
+| Bilinear and temporal interpolation | 14–16, 79 | `scripts/weather_interpolation.py`, `scripts/build_weather_mapping.py`, `src/WeatherData.cpp` |
+| Local true-north basis and wind rotation | 17 | `scripts/build_weather_mapping.py`, `src/WeatherData.cpp` |
+| Directional projection, fuel, slope, RH rate | 18–20, 69 | `include/EnvironmentalSpread.hpp`, `src/EnvironmentalSpread.cpp`, CUDA `evaluate` |
+| Independent edge integration and time quantization | 21–24, 69, 72 | `src/EnvironmentalRunner.cpp`, `src/MPIEnvironmentalRunner.cpp`, CUDA `evaluate` and `commit` |
+| Weather/portable grid layout and precision | 25, 28, MPI 6–8, 73, 79 | `scripts/export_weather_binary.py`, `src/WeatherData.cpp`, `include/PortableGrid.hpp` |
+| Output area and time mapping | 44–48, 78 | `src/GeoOutput.cpp`, `scripts/reconstruct_mpi_geotiffs.py`, visualization scripts |
+| IoU, MAE, RMSE, signed difference | 49–51 | `scripts/analyze_timestep_sensitivity.py` |
+| OpenMP ownership, reductions, complexity | 55–58 | `src/EnvironmentalRunner.cpp`, `src/FireState.cpp` |
+| MPI decomposition, halo, offsets, reductions | MPI 1–8, 20–23 | `src/DomainDecomposition.cpp`, `src/HaloExchange.cpp`, `src/MPIEnvironmentalRunner.cpp`, `src/mpi_environmental_sim_main.cpp` |
+| Strong/weak scaling, efficiency and RSS | 60–68, MPI 9–19, 79 | `scripts/benchmark_openmp.py`, `scripts/analyze_mpi_benchmarks.py`, `src/mpi_weak_scaling_main.cpp` |
+| GPU thread indexing and candidate compaction | 70–71 | `src/CUDAEnvironmentalRunner.cu` |
+| GPU memory and transfer accounting | 73–74 | `src/CUDAEnvironmentalRunner.cu` |
+| Exact and tolerance-based comparisons | 25, 59, MPI 18, 75 | CUDA/CPU tests, `scripts/run_project.py`, `scripts/run_cuda_workflow.py` |
+| Runtime statistics and speedup | 26, 54, 60–66, MPI 13–19, 76–77 | `scripts/analyze_cuda_benchmarks.py`, CPU analysis scripts |
+| SHA-256 verification and provenance | 75 | `scripts/run_cuda_workflow.py`, `scripts/param/build_cuda.sh`, Slurm scripts |
+
+## 81. Current scope and scientific limitations
+
+The historical chapters that described OpenMP, MPI or CUDA as future
+work are retained as historical development records. Those four
+computational backends are now implemented and validated for the tested
+workload. Formal performance measurement is no longer pending for them.
+
+Empirical wildfire rate calibration, uncertainty quantification, independent
+real-fire perimeter and arrival validation, fuel moisture dynamics, spotting,
+fire suppression, explicit extinction/burnout and operational asset-specific
+warnings are not demonstrated by these results. Section 32's predictive
+validation metrics and section 33's exposure/lead-time concepts remain
+proposals, not delivered forecasting outputs. Real emergency decisions
+require authorized experts and independent operational validation.
+
+The source archive used for this documentation review contains 121 source
+and documentation files; it excludes large data and evidence directories.
+The recorded PARAM and MacBook results come from the previously verified
+experiment logs and local reports, not from a newly repeated GPU simulation
+during the document audit. See `FINAL_SOURCE_AUDIT.md` for the independent
+review checks and limitations.

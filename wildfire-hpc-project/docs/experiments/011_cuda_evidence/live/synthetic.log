@@ -1,0 +1,12 @@
+[PASS] Independent physical arrival / no same-step cascade
+[PASS] Invalid model inputs rejected before commit
+[PASS] 1x3, steps=12, block=128
+[PASS] 2x2, steps=40, block=128
+[PASS] 2x3, steps=3, block=128
+[PASS] 31x37, steps=120, block=128
+[PASS] 31x37, steps=120, block=256
+[PASS] 31x37, steps=120, block=512
+Exact discrete comparisons: 840072
+Progress comparisons: 3360288
+Maximum progress error: 7.10543e-15
+ALL CUDA EQUIVALENCE TESTS PASSED

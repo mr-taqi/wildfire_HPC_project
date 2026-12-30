@@ -35,3 +35,17 @@ Wildfire response benefits from understanding where a detected fire could plausi
 - OpenMP and MPI variants with correctness/performance comparison.
 - Optional CUDA prototype if GPU access is available.
 - Maps and report documenting assumptions, validation, results, and limitations.
+
+## Implementation status — 30 December 2026
+
+The original objectives and scope above are retained as the project plan.
+The complete clipped Nainital district grid, with excluded and non-burnable
+cells preserved, is the validated historical numerical domain. Sequential,
+OpenMP, MPI and optional CUDA implementations have been computationally
+validated and benchmarked for the tested workloads. GPU access was confirmed
+on PARAM Rudra, and the direct CUDA build and live workflow were validated.
+
+Geographical fire-state and conditional arrival-time maps are available.
+Independent observed spread calibration, asset-specific exposure and
+operational warning/action recommendations are not demonstrated deliverables
+of the current computational checkpoint.

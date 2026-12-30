@@ -184,3 +184,29 @@ as a controlled direct backend comparison.
 
 See [Experiment 010](experiments/010_mpi_environmental_simulation.md)
 and its statistical evidence.
+
+## Experiment 011: formal sequential versus CUDA benchmark
+
+Job 196884, PARAM rdgpu01, Xeon Gold 6240R (2.40 GHz nominal), A100 80GB PCIe,
+GCC 12.3.0, CUDA 12.3, sm_80, O3. Same node, 9288592 cells, 60 updates,
+one warmup and five measured runs per backend, alternating order.
+All twelve executions matched reference state and arrival hashes.
+
+| Metric | Sequential median (s) | CUDA median (s) | Speedup |
+|---|---:|---:|---:|
+| Propagation | 12.267342 | 0.061908 | 198.154390 |
+| Simulation loop | 12.267555 | 0.061996 | 197.876557 |
+| Application wall time | 13.620 | 1.590 | 8.566038 |
+
+Propagation reduction: 99.495343%; application reduction: 88.325991%.
+Propagation includes associated host operations, not isolated kernel timing.
+Application includes setup, propagation, audit and output. No explicit
+exclusive allocation or fixed CPU affinity was enforced. Earlier OpenMP and
+MPI results retain their own experimental context.
+
+See `experiments/011_cuda_evidence/benchmark/` and
+`scripts/analyze_cuda_benchmarks.py` for reproducible statistics and figures.
+
+![CUDA propagation runtime](experiments/011_cuda_evidence/benchmark/analysis/cuda_propagation_runtime.png)
+
+![CUDA application runtime](experiments/011_cuda_evidence/benchmark/analysis/cuda_application_runtime.png)

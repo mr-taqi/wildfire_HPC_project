@@ -139,3 +139,19 @@ complexity to the validated OpenMP baseline.
 Communication optimization, distributed weather storage,
 hybrid MPI/OpenMP execution and larger-scale testing remain
 possible future improvements, not current requirements.
+
+## Experiment 011 CUDA engineering decisions
+
+- Preserve the existing environmental model, synchronous state transitions
+  and independent directional progress.
+- Use double precision and disable CUDA fused multiply-add contraction.
+- Reuse host weather sampling and portable binary inputs.
+- Keep CUDA optional for CPU-only builds.
+- Compile on PARAM login02 and execute through Slurm on rdgpu01.
+- Retain direct GCC/NVCC compilation because CMake was unavailable.
+- Compare portable sequential and CUDA on the same node with identical inputs
+  and output contracts; report propagation and application speedups separately.
+- Distinguish imported evidence from actual execution.
+- Preserve selected records in Git and keep original large archives externally.
+
+Physical calibration is outside the demonstrated computational equivalence.

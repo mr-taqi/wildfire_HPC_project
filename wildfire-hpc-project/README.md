@@ -1,8 +1,8 @@
 # HPC-Based Wildfire Spread Simulation and Early Warning System
 
-A research prototype that combines geospatial and environmental data with a parallel wildfire-spread simulator to estimate potential fire progression and identify exposed settlements, roads, and critical assets.
+A research prototype that combines geospatial and environmental data with a parallel wildfire-spread simulator to estimate modelled fire progression and conditional arrival times. Identification of exposed settlements, roads and critical assets is a project objective; operational asset-specific warning and exposure validation have not been demonstrated.
 
-> **Status:** Sequential baseline, arrival tracking and full geographical initialization validated
+> **Status (30 December 2026):** Sequential, OpenMP, MPI and CUDA implemented, computationally validated and benchmarked for the tested historical workload; final repository checkpoint pending.
 > **Study area (provisional lock):** Nainital district, Uttarakhand, India  
 > **Project start:** 11 December 2026
 
@@ -221,7 +221,7 @@ See [Experiment 010](docs/experiments/010_mpi_environmental_simulation.md),
 
 Earlier development status entries describe historical checkpoints.
 
-Next computational phase: CUDA acceleration.
+At the Experiment 010 checkpoint, the next computational phase was CUDA acceleration (completed in Experiment 011 below).
 
 Physical wildfire spread calibration and operational early-warning
 validation remain outstanding.
@@ -286,7 +286,42 @@ Run the complete local demonstration:
 
     python3 scripts/run_project.py --repeats 1
 
-The CUDA backend is not yet integrated.
+At this CPU checkpoint, the CUDA backend was not yet integrated; Experiment 011 below completes it.
 
 See docs/experiments/010_runner_evidence for preserved
 demonstration evidence and SHA-256 checksums.
+
+## CUDA implementation and four-backend workflow
+
+Experiment 011 extends sequential, OpenMP and MPI with CUDA while preserving
+the synchronous environmental model, directional progress and arrival times.
+The historical grid contains 9288592 cells (2456 x 3782); 157 initial burning
+cells reach 26880 after 60 updates of 30 seconds (1800 simulated seconds).
+
+Synthetic CUDA tests: 4200360 comparisons. Historical CPU-CUDA equivalence:
+55731552 comparisons, zero mismatches. Combined geographical audit:
+111463104 comparisons, zero mismatches.
+
+| Median metric | Sequential (s) | CUDA (s) | Speedup |
+|---|---:|---:|---:|
+| Propagation | 12.267342 | 0.061908 | 198.15x |
+| Simulation loop | 12.267555 | 0.061996 | 197.88x |
+| Application | 13.620 | 1.590 | 8.57x |
+
+Five measured repetitions per backend on PARAM rdgpu01 (Xeon Gold 6240R,
+A100 80GB PCIe), excluding one warmup per backend.
+
+```bash
+python scripts/run_project.py
+python scripts/run_project.py --build-only
+python scripts/run_project.py cuda-evidence --help
+python3 scripts/run_project.py cuda-live --help
+```
+
+Imported evidence is not live CUDA execution. See
+[CUDA deployment](docs/CUDA_DEPLOYMENT.md) and
+[Experiment 011](docs/experiments/011_cuda_environmental_simulation.md).
+The physical model remains experimental, not an operationally calibrated
+forecast or emergency decision system.
+
+For the mathematical reference covering all four backends, see [Mathematical Foundations](docs/MATHEMATICAL_FOUNDATIONS.md). For the source-only review and remaining limitations, see [Final Source Audit](docs/FINAL_SOURCE_AUDIT.md).
