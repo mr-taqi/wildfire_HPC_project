@@ -1,0 +1,15 @@
+probe,context,condition,wall_median_ms,renderer_median_ms,wall_sample_1_ms,wall_sample_2_ms,wall_sample_3_ms
+1,key,full PyVista,10.4,0.9,5.8,18.2,10.4
+1,key,full native VTK,10.6,0.6,13.5,10.6,10.5
+1,timer,full PyVista,11.7,0.8,14.3,11.7,9.5
+1,timer,full native VTK,12.7,0.7,12.7,10.7,13.0
+1,timer,changing HUD + slider,2358.7,2346.8,2367.8,2358.7,2342.3
+1,timer,world actors hidden,10.8,0.6,10.8,15.8,2.9
+1,timer,no swap,1.7,0.6,1.7,1.5,1.7
+2,key,full PyVista,7.3,1.1,7.3,5.9,13.1
+2,key,full native VTK,10.4,1.2,15.2,6.1,10.4
+2,timer,full PyVista,13.4,1.0,16.6,3.2,13.4
+2,timer,full native VTK,11.5,0.8,11.5,8.2,12.2
+2,timer,changing HUD + slider,2344.5,2335.0,2344.5,2347.1,2343.0
+2,timer,world actors hidden,8.0,0.5,15.3,8.0,7.3
+2,timer,no swap,2.0,0.8,1.7,2.0,2.0
