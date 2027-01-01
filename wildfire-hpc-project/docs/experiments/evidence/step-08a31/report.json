@@ -1,0 +1,64 @@
+{
+  "checkpoint": "3093bcc066e792911ea463df96efcc898796e0f0",
+  "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+  "input_sha256": [
+    "349157534b37ad1922aaf53984dc61051864c0a3b9dde65606cf0e81414498f7",
+    "1fa5e28bf2a3571e9a3808221f3c5154717bbcb14190b7ba83ba5adedb04ba7b"
+  ],
+  "binary_sha256": "e1bda1e1068e947cb435985e1750980e88b2af00fecb6533a68d9496ecde43a4",
+  "config_sha256": {
+    "baseline": "d94127b9bdd56a9060fefb41c76cab15a4858e12a86902ed112759e3c1781ad3",
+    "reference_rate_high": "f9e206453434e9a3bc2eed2a67883130eee48e35140164d9f0c66c3a8b02b33d"
+  },
+  "cases": [
+    {
+      "scenario": "baseline",
+      "threads": 1,
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "propagation_seconds": 7.639126
+    },
+    {
+      "scenario": "baseline",
+      "threads": 2,
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "propagation_seconds": 4.393841
+    },
+    {
+      "scenario": "baseline",
+      "threads": 4,
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "propagation_seconds": 2.781663
+    },
+    {
+      "scenario": "reference_rate_high",
+      "threads": 1,
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "propagation_seconds": 7.73731
+    },
+    {
+      "scenario": "reference_rate_high",
+      "threads": 2,
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "propagation_seconds": 4.415514
+    },
+    {
+      "scenario": "reference_rate_high",
+      "threads": 4,
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "propagation_seconds": 2.797672
+    }
+  ],
+  "formal_benchmark": false
+}

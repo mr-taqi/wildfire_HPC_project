@@ -6,6 +6,10 @@
 #include <charconv>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
+#ifdef WILDFIRE_HAS_OPENMP
+#include <omp.h>
+#endif
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -58,6 +62,23 @@ int main(int argc, char** argv) {
         portableRequire(argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
             "Usage: wildfire_portable_sequential_sim <grid.bin> <weather.bin> "
             "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix] [--scenario <file>]");
+        const char* raw_mode = std::getenv("WILDFIRE_EXECUTION_MODE");
+        const std::string mode = raw_mode == nullptr ? "sequential" : raw_mode;
+        portableRequire(mode == "sequential" || mode == "openmp", "Invalid WILDFIRE_EXECUTION_MODE");
+        const bool parallel = mode == "openmp";
+        int actual_threads = 1;
+#ifdef WILDFIRE_HAS_OPENMP
+        if (parallel) {
+            omp_set_dynamic(0);
+            #pragma omp parallel
+            {
+                #pragma omp single
+                actual_threads = omp_get_num_threads();
+            }
+        }
+#else
+        portableRequire(!parallel, "Executable was built without OpenMP");
+#endif
         const auto start = positiveInteger(argv[3]);
         const auto duration = positiveInteger(argv[4]);
         const auto dt = positiveInteger(argv[5]);
@@ -128,7 +149,9 @@ int main(int argc, char** argv) {
 
         const double setup_seconds = seconds(setup_start);
         std::cout << std::fixed << std::setprecision(6)
-                  << "========== SEQUENTIAL CONFIGURATION ==========\n"
+                  << "========== PORTABLE CONFIGURATION ==========\n"
+                  << "Execution mode: " << (parallel ? "OPENMP" : "SEQUENTIAL") << "\n"
+                  << "Configured team size: " << actual_threads << "\n"
                   << "Rows: " << header.rows << "\n"
                   << "Columns: " << header.cols << "\n"
                   << "Total cells: " << n << "\n"
@@ -156,12 +179,12 @@ int main(int argc, char** argv) {
             const auto propagation_start = Clock::now();
             const auto result = runner.step(*fire, [&](std::uint32_t target) {
                 return weather.sample(target, snapshot);
-            }, false);
+            }, parallel);
             propagation_seconds += seconds(propagation_start);
             portableRequire(result.timestep == static_cast<std::size_t>(k) &&
                 result.elapsed_seconds == static_cast<double>(k) * static_cast<double>(dt) &&
                 result.newly_ignited <= unburned - total_new,
-                "SEQUENTIAL timestep accounting mismatch");
+                "Portable timestep accounting mismatch");
             completed = result.timestep;
             total_new += result.newly_ignited;
             if (k == 1 || k % 10 == 0 || k == steps) {
@@ -173,7 +196,7 @@ int main(int argc, char** argv) {
         const double simulation_seconds = seconds(simulation_start);
 
         const auto audit_start = Clock::now();
-        // Sequential results remain in the host FireState.
+        // Both CPU execution modes retain results in the host FireState.
         std::uint64_t final_burning = 0, final_unburned = 0;
         for (std::size_t i = 0; i < n; ++i) {
             const auto before = static_cast<CellState>(original[i]);
@@ -236,7 +259,8 @@ int main(int argc, char** argv) {
                   << "Final audit seconds: " << audit_seconds << "\n"
                   << "Output seconds: " << output_seconds << "\n"
                   << "Physical model calibration: EXPERIMENTAL\n"
-                  << "SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED" << std::endl;
+                  << (parallel ? "OPENMP" : "SEQUENTIAL")
+                  << " HISTORICAL ENVIRONMENTAL SIMULATION PASSED" << std::endl;
         return 0;
     } catch (const std::exception& e) {
         std::cerr << "ERROR: " << e.what() << "\n";

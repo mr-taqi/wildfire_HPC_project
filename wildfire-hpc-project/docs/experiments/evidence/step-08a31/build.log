@@ -1,0 +1,82 @@
+[  1%] Building CXX object CMakeFiles/wildfire_core.dir/src/Grid.cpp.o
+[  3%] Building CXX object CMakeFiles/wildfire_core.dir/src/FireState.cpp.o
+[  5%] Building CXX object CMakeFiles/wildfire_core.dir/src/SequentialRunner.cpp.o
+[  6%] Building CXX object CMakeFiles/wildfire_core.dir/src/SpreadModel.cpp.o
+[  8%] Building CXX object CMakeFiles/wildfire_core.dir/src/HistoricalIgnition.cpp.o
+[ 10%] Building CXX object CMakeFiles/wildfire_core.dir/src/WeatherData.cpp.o
+[ 12%] Building CXX object CMakeFiles/wildfire_core.dir/src/EnvironmentalSpread.cpp.o
+[ 13%] Building CXX object CMakeFiles/wildfire_core.dir/src/ScenarioConfig.cpp.o
+[ 15%] Building CXX object CMakeFiles/wildfire_core.dir/src/EnvironmentalRunner.cpp.o
+[ 17%] Linking CXX static library libwildfire_core.a
+[ 17%] Built target wildfire_core
+[ 20%] Building CXX object CMakeFiles/wildfire_geo.dir/src/GeoRaster.cpp.o
+[ 20%] Building CXX object CMakeFiles/wildfire_sim.dir/src/main.cpp.o
+[ 22%] Building CXX object CMakeFiles/test_grid.dir/tests/test_grid.cpp.o
+[ 24%] Building CXX object CMakeFiles/test_fire_state.dir/tests/test_fire_state.cpp.o
+[ 25%] Linking CXX executable test_grid
+[ 27%] Linking CXX executable wildfire_sim
+[ 29%] Linking CXX executable test_fire_state
+[ 29%] Built target test_grid
+[ 29%] Built target test_fire_state
+[ 31%] Building CXX object CMakeFiles/wildfire_geo.dir/src/GeoInitialization.cpp.o
+[ 31%] Built target wildfire_sim
+[ 32%] Building CXX object CMakeFiles/wildfire_geo.dir/src/GeoOutput.cpp.o
+[ 34%] Building CXX object CMakeFiles/test_spread_model.dir/tests/test_spread_model.cpp.o
+[ 36%] Building CXX object CMakeFiles/test_sequential_runner.dir/tests/test_sequential_runner.cpp.o
+[ 37%] Linking CXX executable test_spread_model
+[ 39%] Building CXX object CMakeFiles/test_simulation_correctness.dir/tests/test_simulation_correctness.cpp.o
+[ 41%] Linking CXX executable test_sequential_runner
+[ 41%] Built target test_spread_model
+[ 43%] Building CXX object CMakeFiles/test_arrival_time.dir/tests/test_arrival_time.cpp.o
+[ 43%] Built target test_sequential_runner
+[ 44%] Building CXX object CMakeFiles/test_historical_ignition.dir/tests/test_historical_ignition.cpp.o
+[ 46%] Linking CXX executable test_simulation_correctness
+[ 48%] Linking CXX static library libwildfire_geo.a
+[ 48%] Built target wildfire_geo
+[ 48%] Built target test_simulation_correctness
+[ 50%] Linking CXX executable test_arrival_time
+[ 51%] Building CXX object CMakeFiles/test_weather_data.dir/tests/test_weather_data.cpp.o
+[ 53%] Building CXX object CMakeFiles/wildfire_weather_validate.dir/src/weather_validate_main.cpp.o
+[ 53%] Built target test_arrival_time
+[ 56%] Linking CXX executable test_historical_ignition
+[ 56%] Building CXX object CMakeFiles/test_environmental_spread.dir/tests/test_environmental_spread.cpp.o
+[ 56%] Built target test_historical_ignition
+[ 58%] Building CXX object CMakeFiles/test_scenario_config.dir/tests/test_scenario_config.cpp.o
+[ 60%] Linking CXX executable test_weather_data
+[ 62%] Linking CXX executable test_environmental_spread
+[ 63%] Linking CXX executable wildfire_weather_validate
+[ 63%] Built target test_weather_data
+[ 63%] Built target test_environmental_spread
+[ 65%] Building CXX object CMakeFiles/test_environmental_runner.dir/tests/test_environmental_runner.cpp.o
+[ 67%] Building CXX object CMakeFiles/wildfire_environmental_sim.dir/src/environmental_sim_main.cpp.o
+[ 68%] Linking CXX executable test_scenario_config
+[ 68%] Built target wildfire_weather_validate
+[ 70%] Building CXX object CMakeFiles/test_physical_geo_output.dir/tests/test_physical_geo_output.cpp.o
+[ 70%] Built target test_scenario_config
+[ 72%] Building CXX object CMakeFiles/test_environmental_openmp.dir/tests/test_environmental_openmp.cpp.o
+[ 74%] Linking CXX executable test_environmental_runner
+[ 75%] Linking CXX executable wildfire_environmental_sim
+[ 75%] Built target test_environmental_runner
+[ 77%] Building CXX object CMakeFiles/wildfire_export_portable_grid.dir/src/export_portable_grid_main.cpp.o
+[ 77%] Built target wildfire_environmental_sim
+[ 81%] Linking CXX executable test_environmental_openmp
+[ 81%] Linking CXX executable test_physical_geo_output
+[ 82%] Building CXX object CMakeFiles/wildfire_portable_sequential_sim.dir/src/portable_sequential_sim_main.cpp.o
+[ 82%] Built target test_physical_geo_output
+[ 82%] Built target test_environmental_openmp
+[ 86%] Building CXX object CMakeFiles/wildfire_geo_init.dir/src/geo_init_main.cpp.o
+[ 86%] Building CXX object CMakeFiles/test_geo_raster.dir/tests/test_geo_raster.cpp.o
+[ 87%] Linking CXX executable wildfire_export_portable_grid
+[ 87%] Built target wildfire_export_portable_grid
+[ 89%] Building CXX object CMakeFiles/wildfire_historical_sim.dir/src/historical_sim_main.cpp.o
+[ 91%] Linking CXX executable wildfire_portable_sequential_sim
+[ 93%] Linking CXX executable wildfire_geo_init
+[ 93%] Built target wildfire_portable_sequential_sim
+[ 93%] Built target wildfire_geo_init
+[ 94%] Building CXX object CMakeFiles/test_geo_output.dir/tests/test_geo_output.cpp.o
+[ 96%] Linking CXX executable wildfire_historical_sim
+[ 98%] Linking CXX executable test_geo_raster
+[ 98%] Built target wildfire_historical_sim
+[ 98%] Built target test_geo_raster
+[100%] Linking CXX executable test_geo_output
+[100%] Built target test_geo_output

@@ -4,6 +4,7 @@
 #include "HistoricalIgnition.hpp"
 #include "WeatherData.hpp"
 #include "EnvironmentalRunner.hpp"
+#include "ScenarioConfig.hpp"
 
 #include <charconv>
 #include <chrono>
@@ -235,19 +236,25 @@ int main(int argc, char* argv[]) {
 
     using namespace wildfire;
 
-    if (argc != 9 && argc != 10) {
-
-        std::cerr
-            << "Usage: wildfire_environmental_sim "
-            << "<fuel> <domain> <elevation> "
-            << "<weather.bin> <ignitions.csv> "
-            << "<start_epoch> <duration_seconds> "
-            << "<timestep_seconds> [output_directory]\n";
-
-        return 1;
-    }
-
     try {
+        SpreadParameters parameters{};
+        bool explicit_scenario = false;
+        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
+            parameters = loadScenario(argv[argc - 1]);
+            explicit_scenario = true;
+            argc -= 2;
+        }
+        if (argc != 9 && (argc != 10 || std::string(argv[9]).rfind("--", 0) == 0)) {
+
+            std::cerr
+                << "Usage: wildfire_environmental_sim "
+                << "<fuel> <domain> <elevation> "
+                << "<weather.bin> <ignitions.csv> "
+                << "<start_epoch> <duration_seconds> "
+                << "<timestep_seconds> [output_directory] [--scenario <file>]\n";
+
+            return 1;
+        }
 
         const bool parallel = useOpenMP();
 
@@ -318,7 +325,9 @@ int main(int argc, char* argv[]) {
             << "Configured team size: "
             << actual_threads << '\n'
             << "Weather sampling: interval beginning\n"
-            << "Spread parameters: experimental defaults\n";
+            << "Scenario parameters: "
+            << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
+        writeScenario(std::cout, parameters);
 
         const auto setup_start = Clock::now();
 
@@ -424,7 +433,7 @@ int main(int argc, char* argv[]) {
             geography.pixel_height,
             static_cast<double>(dt),
             std::move(geography.environment),
-            SpreadParameters{}
+            parameters
         );
 
         const auto setup_end = Clock::now();

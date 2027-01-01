@@ -1,0 +1,230 @@
+diff --git a/wildfire-hpc-project/docs/experiments/014_openmp_scenario_configuration.md b/wildfire-hpc-project/docs/experiments/014_openmp_scenario_configuration.md
+new file mode 100644
+index 0000000..d81f0a4
+--- /dev/null
++++ b/wildfire-hpc-project/docs/experiments/014_openmp_scenario_configuration.md
+@@ -0,0 +1,13 @@
++# Step 08A.3.1 — Configurable OpenMP scenarios
++
++## Scope and contract
++
++Both the original GDAL application and portable reference application accept a trailing `--scenario FILE`. The portable application retains its executable name for compatibility, defaults to sequential execution, and accepts `WILDFIRE_EXECUTION_MODE=openmp` when built with OpenMP. The existing OpenMP implementation in EnvironmentalRunner is reused without changes. The eight parameters are validated by the existing ScenarioConfig/EnvironmentalSpread contract. No changes to the spread equation, input datasets, timestep or state encoding are made.
++
++The eight incoming-edge progress values still accumulate using `p_next = p_current + R * dt` for eligible burning-source edges. OpenMP distributes independent row discovery and candidate computations; ignition commitment and synchronous state advancement preserve the existing algorithm. The scenario configuration changes R, not the parallel algorithm.
++
++## Validation protocol
++
++Run the portable CLI regression with explicit baseline and high-rate configurations at 1, 2 and 4 threads. Verify state and arrival arrays byte-for-byte against the sequential reference for each scenario. The synthetic 1x8 fixture must reach 2 and 4 cells respectively. Verify implicit defaults and reject malformed invocations. For the full Nainital experiment (9,288,592 cells, 60 updates, 30 s timestep), compare both output hashes with Step 08A.2 (26,880 and 66,243 reached cells). Verify original inputs remain immutable. Record compiler, team size, configuration, hashes and propagation duration; single-run timings are correctness evidence, not a formal scalability benchmark. The GDAL entry point is compiled and its CLI checked separately; full raster-output validation is not claimed by the portable comparison.
++
++All scenarios remain experimental; no calibrated wildfire probability or operational warning is implied. Full-domain and platform results must be appended after actual execution.
+diff --git a/wildfire-hpc-project/src/environmental_sim_main.cpp b/wildfire-hpc-project/src/environmental_sim_main.cpp
+index 7308a48..8ad19f4 100644
+--- a/wildfire-hpc-project/src/environmental_sim_main.cpp
++++ b/wildfire-hpc-project/src/environmental_sim_main.cpp
+@@ -4,6 +4,7 @@
+ #include "HistoricalIgnition.hpp"
+ #include "WeatherData.hpp"
+ #include "EnvironmentalRunner.hpp"
++#include "ScenarioConfig.hpp"
+ 
+ #include <charconv>
+ #include <chrono>
+@@ -235,19 +236,25 @@ int main(int argc, char* argv[]) {
+ 
+     using namespace wildfire;
+ 
+-    if (argc != 9 && argc != 10) {
+-
+-        std::cerr
+-            << "Usage: wildfire_environmental_sim "
+-            << "<fuel> <domain> <elevation> "
+-            << "<weather.bin> <ignitions.csv> "
+-            << "<start_epoch> <duration_seconds> "
+-            << "<timestep_seconds> [output_directory]\n";
++    try {
++        SpreadParameters parameters{};
++        bool explicit_scenario = false;
++        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
++            parameters = loadScenario(argv[argc - 1]);
++            explicit_scenario = true;
++            argc -= 2;
++        }
++        if (argc != 9 && (argc != 10 || std::string(argv[9]).rfind("--", 0) == 0)) {
+ 
+-        return 1;
+-    }
++            std::cerr
++                << "Usage: wildfire_environmental_sim "
++                << "<fuel> <domain> <elevation> "
++                << "<weather.bin> <ignitions.csv> "
++                << "<start_epoch> <duration_seconds> "
++                << "<timestep_seconds> [output_directory] [--scenario <file>]\n";
+ 
+-    try {
++            return 1;
++        }
+ 
+         const bool parallel = useOpenMP();
+ 
+@@ -318,7 +325,9 @@ int main(int argc, char* argv[]) {
+             << "Configured team size: "
+             << actual_threads << '\n'
+             << "Weather sampling: interval beginning\n"
+-            << "Spread parameters: experimental defaults\n";
++            << "Scenario parameters: "
++            << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
++        writeScenario(std::cout, parameters);
+ 
+         const auto setup_start = Clock::now();
+ 
+@@ -424,7 +433,7 @@ int main(int argc, char* argv[]) {
+             geography.pixel_height,
+             static_cast<double>(dt),
+             std::move(geography.environment),
+-            SpreadParameters{}
++            parameters
+         );
+ 
+         const auto setup_end = Clock::now();
+diff --git a/wildfire-hpc-project/src/portable_sequential_sim_main.cpp b/wildfire-hpc-project/src/portable_sequential_sim_main.cpp
+index 8c6f604..b561132 100644
+--- a/wildfire-hpc-project/src/portable_sequential_sim_main.cpp
++++ b/wildfire-hpc-project/src/portable_sequential_sim_main.cpp
+@@ -6,6 +6,10 @@
+ #include <charconv>
+ #include <chrono>
+ #include <cstdint>
++#include <cstdlib>
++#ifdef WILDFIRE_HAS_OPENMP
++#include <omp.h>
++#endif
+ #include <fstream>
+ #include <iomanip>
+ #include <iostream>
+@@ -58,6 +62,23 @@ int main(int argc, char** argv) {
+         portableRequire(argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
+             "Usage: wildfire_portable_sequential_sim <grid.bin> <weather.bin> "
+             "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix] [--scenario <file>]");
++        const char* raw_mode = std::getenv("WILDFIRE_EXECUTION_MODE");
++        const std::string mode = raw_mode == nullptr ? "sequential" : raw_mode;
++        portableRequire(mode == "sequential" || mode == "openmp", "Invalid WILDFIRE_EXECUTION_MODE");
++        const bool parallel = mode == "openmp";
++        int actual_threads = 1;
++#ifdef WILDFIRE_HAS_OPENMP
++        if (parallel) {
++            omp_set_dynamic(0);
++            #pragma omp parallel
++            {
++                #pragma omp single
++                actual_threads = omp_get_num_threads();
++            }
++        }
++#else
++        portableRequire(!parallel, "Executable was built without OpenMP");
++#endif
+         const auto start = positiveInteger(argv[3]);
+         const auto duration = positiveInteger(argv[4]);
+         const auto dt = positiveInteger(argv[5]);
+@@ -128,7 +149,9 @@ int main(int argc, char** argv) {
+ 
+         const double setup_seconds = seconds(setup_start);
+         std::cout << std::fixed << std::setprecision(6)
+-                  << "========== SEQUENTIAL CONFIGURATION ==========\n"
++                  << "========== PORTABLE CONFIGURATION ==========\n"
++                  << "Execution mode: " << (parallel ? "OPENMP" : "SEQUENTIAL") << "\n"
++                  << "Configured team size: " << actual_threads << "\n"
+                   << "Rows: " << header.rows << "\n"
+                   << "Columns: " << header.cols << "\n"
+                   << "Total cells: " << n << "\n"
+@@ -156,12 +179,12 @@ int main(int argc, char** argv) {
+             const auto propagation_start = Clock::now();
+             const auto result = runner.step(*fire, [&](std::uint32_t target) {
+                 return weather.sample(target, snapshot);
+-            }, false);
++            }, parallel);
+             propagation_seconds += seconds(propagation_start);
+             portableRequire(result.timestep == static_cast<std::size_t>(k) &&
+                 result.elapsed_seconds == static_cast<double>(k) * static_cast<double>(dt) &&
+                 result.newly_ignited <= unburned - total_new,
+-                "SEQUENTIAL timestep accounting mismatch");
++                "Portable timestep accounting mismatch");
+             completed = result.timestep;
+             total_new += result.newly_ignited;
+             if (k == 1 || k % 10 == 0 || k == steps) {
+@@ -173,7 +196,7 @@ int main(int argc, char** argv) {
+         const double simulation_seconds = seconds(simulation_start);
+ 
+         const auto audit_start = Clock::now();
+-        // Sequential results remain in the host FireState.
++        // Both CPU execution modes retain results in the host FireState.
+         std::uint64_t final_burning = 0, final_unburned = 0;
+         for (std::size_t i = 0; i < n; ++i) {
+             const auto before = static_cast<CellState>(original[i]);
+@@ -236,7 +259,8 @@ int main(int argc, char** argv) {
+                   << "Final audit seconds: " << audit_seconds << "\n"
+                   << "Output seconds: " << output_seconds << "\n"
+                   << "Physical model calibration: EXPERIMENTAL\n"
+-                  << "SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED" << std::endl;
++                  << (parallel ? "OPENMP" : "SEQUENTIAL")
++                  << " HISTORICAL ENVIRONMENTAL SIMULATION PASSED" << std::endl;
+         return 0;
+     } catch (const std::exception& e) {
+         std::cerr << "ERROR: " << e.what() << "\n";
+diff --git a/wildfire-hpc-project/tests/test_scenario_openmp_cli.py b/wildfire-hpc-project/tests/test_scenario_openmp_cli.py
+new file mode 100644
+index 0000000..945e46c
+--- /dev/null
++++ b/wildfire-hpc-project/tests/test_scenario_openmp_cli.py
+@@ -0,0 +1,52 @@
++"""Compare portable CPU scenarios under the actual OpenMP runtime."""
++import os
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++from test_scenario_cli import fixture
++
++
++def require(ok, message):
++    if not ok:
++        raise RuntimeError(message)
++
++
++def main():
++    exe = Path(sys.argv[1]).resolve()
++    configs = Path(__file__).resolve().parents[1] / 'configs/scenarios'
++    with tempfile.TemporaryDirectory() as tmp:
++        root = Path(tmp)
++        grid, weather = fixture(root)
++        def run(name, mode, threads, config, valid=True):
++            prefix = root / name
++            env = dict(os.environ, WILDFIRE_EXECUTION_MODE=mode,
++                       OMP_NUM_THREADS=str(threads), OMP_DYNAMIC='FALSE', OMP_THREAD_LIMIT=str(threads))
++            cmd = [str(exe), str(grid), str(weather), '10000', '300', '30', str(prefix)]
++            if config is not None:
++                cmd += ['--scenario', str(config)]
++            p = subprocess.run(cmd, env=env, capture_output=True, text=True)
++            files = [Path(str(prefix) + suffix) for suffix in ('_state.bin', '_arrival.bin')]
++            if not valid:
++                require(p.returncode != 0 and not any(f.exists() for f in files), 'Invalid invocation accepted')
++                return
++            require(p.returncode == 0, p.stdout + p.stderr)
++            require(f'Execution mode: {mode.upper()}' in p.stdout.splitlines(), 'Mode mismatch')
++            require(f'Configured team size: {threads}' in p.stdout.splitlines(), 'Thread team mismatch')
++            return tuple(f.read_bytes() for f in files)
++        for name, count in [('baseline', 2), ('reference_rate_high', 4)]:
++            config = configs / (name + '.conf')
++            ref = run(name+'-seq', 'sequential', 1, config)
++            require(ref[0].count(1) == count, 'Synthetic expected count mismatch')
++            for t in (1, 2, 4):
++                require(run(f'{name}-{t}', 'openmp', t, config) == ref, 'OpenMP arrays differ')
++                print(f'[PASS] {name}: {t} threads, both arrays byte-identical')
++            if name == 'baseline':
++                require(run('implicit', 'openmp', 4, None) == ref, 'OpenMP implicit defaults differ')
++        run('invalid-mode', 'invalid', 1, None, False)
++        run('missing-config', 'openmp', 4, root/'missing.conf', False)
++        print('[PASS] OpenMP implicit defaults and invalid invocation checks')
++
++
++if __name__ == '__main__':
++    main()

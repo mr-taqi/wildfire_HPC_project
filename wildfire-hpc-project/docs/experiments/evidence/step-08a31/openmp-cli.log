@@ -1,0 +1,7 @@
+[PASS] baseline: 1 threads, both arrays byte-identical
+[PASS] baseline: 2 threads, both arrays byte-identical
+[PASS] baseline: 4 threads, both arrays byte-identical
+[PASS] reference_rate_high: 1 threads, both arrays byte-identical
+[PASS] reference_rate_high: 2 threads, both arrays byte-identical
+[PASS] reference_rate_high: 4 threads, both arrays byte-identical
+[PASS] OpenMP implicit defaults and invalid invocation checks

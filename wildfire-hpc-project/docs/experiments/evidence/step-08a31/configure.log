@@ -1,0 +1,13 @@
+-- The CXX compiler identification is Clang 23.1.7
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /opt/homebrew/opt/llvm/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found GDAL: /opt/homebrew/Cellar/gdal/3.13.3_8/lib/libgdal.dylib (found version "3.13.3")
+-- Found OpenMP_CXX: -fopenmp -I/opt/homebrew/opt/libomp/include (found version "5.1")
+-- Found OpenMP: TRUE (found version "5.1") found components: CXX
+-- Found Python3: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/.venv/bin/python (found version "3.15.3") found components: Interpreter
+-- Configuring done (2.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a31-run-b0_9ungh/build

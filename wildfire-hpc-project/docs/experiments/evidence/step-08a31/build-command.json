@@ -1,0 +1,19 @@
+[
+  "cmake",
+  "-S",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project",
+  "-B",
+  "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a31-run-b0_9ungh/build",
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DBUILD_TESTING=ON",
+  "-DWILDFIRE_ENABLE_OPENMP=ON",
+  "-DWILDFIRE_ENABLE_GDAL=ON",
+  "-DWILDFIRE_ENABLE_MPI=OFF",
+  "-DWILDFIRE_ENABLE_CUDA=OFF",
+  "-DWILDFIRE_ENABLE_RUNNER_TESTS=ON",
+  "-DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++",
+  "-DOpenMP_CXX_FLAGS=-fopenmp -I/opt/homebrew/opt/libomp/include",
+  "-DOpenMP_CXX_LIB_NAMES=omp",
+  "-DOpenMP_omp_LIBRARY=/opt/homebrew/opt/libomp/lib/libomp.dylib",
+  "-DPython3_EXECUTABLE=/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/.venv/bin/python"
+]

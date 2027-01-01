@@ -1,0 +1,3 @@
+[PASS] Implicit and explicit default arrays byte-identical
+[PASS] Sensitivity fixture reached 2 vs 4 cells
+[PASS] Invalid and missing configurations rejected before output

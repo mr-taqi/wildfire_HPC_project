@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a31-run-b0_9ungh/build/wildfire_portable_sequential_sim",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_010a/nainital_grid_v1.bin",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/era5/cpp_input/nainital_weather_v1.bin",
+    "1714122000",
+    "1800",
+    "30",
+    "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a31-run-b0_9ungh/reference_rate_high-4/result",
+    "--scenario",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/configs/scenarios/reference_rate_high.conf"
+  ],
+  "environment": {
+    "WILDFIRE_EXECUTION_MODE": "openmp",
+    "OMP_NUM_THREADS": "4",
+    "OMP_THREAD_LIMIT": "4",
+    "OMP_DYNAMIC": "FALSE"
+  }
+}
