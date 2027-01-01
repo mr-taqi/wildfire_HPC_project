@@ -291,10 +291,12 @@ enable_project_warnings(
 
 target_sources(wildfire_core PRIVATE
     src/EnvironmentalSpread.cpp
+    src/ScenarioConfig.cpp
 )
 
 if(BUILD_TESTING)
     add_wildfire_test(test_environmental_spread)
+    add_wildfire_test(test_scenario_config)
 endif()
 
 
