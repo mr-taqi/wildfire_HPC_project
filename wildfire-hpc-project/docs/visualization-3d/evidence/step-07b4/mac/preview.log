@@ -1,0 +1,127 @@
+[PASS] Synthetic geometry and cluster-selection unit checks
+[PASS] Playback logic: all 61 states, pause, resume, seek, reset, replay
+[PASS] full: 72 triangles per tree
+[PASS] balanced: 36 triangles per tree
+[PASS] fast: 20 triangles per tree
+[PASS] Tree reproducibility, forest mask, cell ownership, terrain contact and two glyph pipelines
+[PASS] Solid Earth rectangle: 14 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Solid Earth irregular outline + hole: 30 perimeter edges, 1 corner contacts, closed VTK mesh
+[PASS] Solid Earth islands + corner contacts: 16 perimeter edges, 2 corner contacts, closed VTK mesh
+[PASS] Solid Earth detail-size synthetic grid: 1100 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Native VTK actor/mapper and shared arrival-colour legend registration
+[PASS] Persistent VTK fire mesh: all 61 prefixes, zero, backward seek, repeat and immutable scalars
+[PASS] Camera-priority scheduling: all checkpoints retained after deferral
+[PASS] Default camera reset: repeated restores, both projections, playback and visibility unchanged
+[PASS] All eight original checksums
+[PASS] Raster alignment, all fuel counts, states and 157 FIRMS seeds
+[PASS] All 61 recorded growth counts and projected areas
+Pixel area (m2): 831.8762352909858
+00:00 | 157 reached cells | 0.130605 km2
+05:00 | 1,702 reached cells | 1.415853 km2
+10:00 | 5,277 reached cells | 4.389811 km2
+15:00 | 9,893 reached cells | 8.229752 km2
+20:00 | 15,055 reached cells | 12.523897 km2
+25:00 | 20,636 reached cells | 17.166598 km2
+30:00 | 26,880 reached cells | 22.360833 km2
+Automatically selected detail window: (640, 896, 1664, 1920) | final reached: 3882
+[PASS] Solid Earth: 1,020 boundary edges | 138,210 shell triangles | 0 corner contacts | floor 960.00 | thickness 350 display m
+Mesh vertices: 65536 | triangles: 130050
+Overlay final points: 3882 | actual DEM fallback: 0
+[PASS] Original cell-centre XY preserved in overlay
+Eligible forest cells: 58306 | illustrative trees: 12000 | seed: 2027
+[PASS] All tree bases on rendered terrain; unique valid forest cells
+Tree quality: balanced | tree triangles: 432,000 | terrain + tree triangles: 562,050
+[PASS] Two instanced vegetation actors constructed
+[PASS] Direct VTK fire mapper registered: 3,882 points
+P: play/pause | 0: reset time | v: reset view | drag slider: seek and pause | t: trees | b: Earth block | s: screenshot | d: profile
+K: controlled render benchmark (pause first) | timed render path: native
+HUD mode: fixed | slider label: visible
+Target display interval: 0.5 seconds per 30 model seconds
+[PASS] Launch camera saved; V restores the original view
+Camera-priority playback: enabled; defer during camera interaction and 150 ms after motion
+Playback: playing | model seconds: 0
+[0m[33m2027-01-02 02:37:51.859 (  43.131s) [           AED3A] vtkInteractorStyle.cxx:933   WARN| vtkInteractorStyleTrackballCamera (0x7ae26b2f40): no current renderer on the interactor style.[0m
+Default camera restored | model seconds: 1680 | playback: playing
+Playback: complete at 1800 seconds
+========== STEP 07B PLAYBACK PROFILE ==========
+Camera-priority deferred timer checks: 4
+trees=on, base=on | frames=60 | connectivity changes=60
+  update median/p95: 2.1/2.4 ms | render median/p95: 25.1/28.9 ms
+  uninterrupted frame gap median/p95: 594.3/603.2 ms
+Render timings are CPU-side render-call durations, not GPU-only timings.
+========== STEP 07B PLAYBACK PROFILE ==========
+Camera-priority deferred timer checks: 4
+trees=on, base=on | frames=60 | connectivity changes=60
+  update median/p95: 2.1/2.4 ms | render median/p95: 25.1/28.9 ms
+  uninterrupted frame gap median/p95: 594.3/603.2 ms
+Render timings are CPU-side render-call durations, not GPU-only timings.
+PyVista: 0.49.2 | timed render path: native
+Render probe running. Keep the window visible and do not interact until complete.
+========== STEP 07B.3 RENDER PROBE: key ==========
+Platform: macOS-27.3.1-arm64-arm-64bit-Mach-O | VTK: 9.7.3
+Window: vtkCocoaRenderWindow | size: (3360, 2100) | actual: (3360, 2100) | MSAA: 4 | swap: 1
+FXAA: False | depth peeling: 0
+OpenGL vendor string:  Apple
+OpenGL renderer string:  Apple M1
+OpenGL version string:  4.1 Metal - 91.7
+key | full PyVista | wall median 21.8 ms | renderer median 0.8 ms | wall samples [4.0, 21.8, 24.1]
+key | full native VTK | wall median 11.7 ms | renderer median 0.8 ms | wall samples [11.7, 6.6, 13.8]
+[PASS] key probe complete; original actor visibility and swap settings restored
+========== STEP 07B.4 UI ISOLATION | 1770/1800 s | counts (3803, 3882) ==========
+legacy unchanged | wall median 20.4 ms | render median 20.4 ms | wall samples [20.4, 23.8, 3.7]
+legacy HUD only | wall median 2556.9 ms | render median 2556.9 ms | wall samples [2556.9, 2589.9, 2555.5]
+legacy slider only | wall median 8.8 ms | render median 8.6 ms | wall samples [17.8, 7.1, 8.8]
+legacy HUD + slider | wall median 2564.4 ms | render median 2564.2 ms | wall samples [2555.5, 2589.7, 2564.4]
+fixed unchanged | wall median 10.5 ms | render median 10.5 ms | wall samples [15.3, 7.0, 10.5]
+fixed HUD only | wall median 11.8 ms | render median 11.8 ms | wall samples [8.3, 11.8, 16.6]
+fixed HUD + slider | wall median 13.8 ms | render median 13.5 ms | wall samples [11.2, 15.8, 13.8]
+slider only label hidden | wall median 13.1 ms | render median 12.9 ms | wall samples [12.6, 13.1, 14.0]
+fixed HUD + slider label hidden | wall median 13.9 ms | render median 13.8 ms | wall samples [18.4, 13.9, 10.2]
+fire only | wall median 12.1 ms | render median 11.9 ms | wall samples [14.2, 10.1, 12.1]
+legacy full dynamic | wall median 2605.0 ms | render median 2604.6 ms | wall samples [2555.0, 2639.5, 2605.0]
+fixed full dynamic | wall median 12.0 ms | render median 11.6 ms | wall samples [12.0, 17.9, 7.9]
+fixed full dynamic label hidden | wall median 12.3 ms | render median 12.0 ms | wall samples [11.3, 15.4, 12.3]
+[PASS] UI probe restored text, slider, label, fire prefix and visibility
+UI probe raw CSV: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-07B.4/step07b4_package/run-9yR63e/step07b4-ui-probe-1798837786118863000.csv
+Default camera restored | model seconds: 1800 | playback: paused
+Default camera restored | model seconds: 1800 | playback: paused
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative Earth block: hidden
+Illustrative Earth block: visible
+Illustrative Earth block: hidden
+Illustrative Earth block: visible
+Illustrative Earth block: hidden
+Illustrative Earth block: visible
+Illustrative Earth block: hidden
+Illustrative Earth block: visible
+Illustrative Earth block: hidden
+Illustrative Earth block: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+Illustrative trees: hidden
+Illustrative trees: visible
+========== STEP 07B PLAYBACK PROFILE ==========
+Camera-priority deferred timer checks: 4
+trees=on, base=on | frames=60 | connectivity changes=60
+  update median/p95: 2.1/2.4 ms | render median/p95: 25.1/28.9 ms
+  uninterrupted frame gap median/p95: 594.3/603.2 ms
+Render timings are CPU-side render-call durations, not GPU-only timings.
+Playback raw CSV: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-07B.4/step07b4_package/run-9yR63e/step07b4-playback-1798837893483953000.csv
+[PASS] Preview window returned normally
+[PASS] All eight originals unchanged
+[PASS] WILDFIRE UI OPTIMIZATION PREVIEW COMPLETE

@@ -1,0 +1,16 @@
+2027-01-01 21:03:54.727 (   3.771s) [    7F4535BEA780]vtkXOpenGLRenderWindow.:1460  WARN| bad X server connection. DISPLAY=:0
+legacy unchanged | wall median 12.6 ms | render median 12.6 ms | wall samples [10.6, 14.7]
+legacy HUD only | wall median 112.7 ms | render median 112.7 ms | wall samples [110.7, 114.7]
+legacy slider only | wall median 9.8 ms | render median 9.6 ms | wall samples [10.5, 9.1]
+legacy HUD + slider | wall median 100.4 ms | render median 100.2 ms | wall samples [104.7, 96.2]
+fixed unchanged | wall median 6.9 ms | render median 6.9 ms | wall samples [6.0, 7.8]
+fixed HUD only | wall median 12.4 ms | render median 12.4 ms | wall samples [14.6, 10.2]
+fixed HUD + slider | wall median 12.0 ms | render median 11.8 ms | wall samples [15.2, 8.8]
+slider only label hidden | wall median 8.8 ms | render median 8.7 ms | wall samples [7.4, 10.3]
+fixed HUD + slider label hidden | wall median 11.0 ms | render median 10.9 ms | wall samples [12.8, 9.2]
+fire only | wall median 12.4 ms | render median 12.2 ms | wall samples [16.1, 8.8]
+legacy full dynamic | wall median 60.4 ms | render median 60.1 ms | wall samples [60.4, 60.4]
+fixed full dynamic | wall median 13.8 ms | render median 13.4 ms | wall samples [16.3, 11.3]
+fixed full dynamic label hidden | wall median 15.6 ms | render median 15.3 ms | wall samples [15.2, 16.0]
+[PASS] UI probe restored text, slider, label, fire prefix and visibility
+[PASS] Native VTK offscreen 13-condition probe and restoration

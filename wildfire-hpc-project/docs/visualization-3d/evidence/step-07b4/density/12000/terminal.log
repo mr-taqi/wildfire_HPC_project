@@ -1,0 +1,86 @@
+wildfire_ui_optimized.py: OK
+run_step07b4.sh: OK
+STEP_07B4_TEST_PLAN.md: OK
+linux-self-test.log: OK
+linux-offscreen-smoke.log: OK
+[PASS] Exact checkpoint and audited source verified
+Evidence directory: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-07B.4/step07b4_package/run-u1ZsXX
+[PASS] Candidate Python syntax
+[PASS] Synthetic geometry and cluster-selection unit checks
+[PASS] Playback logic: all 61 states, pause, resume, seek, reset, replay
+[PASS] full: 72 triangles per tree
+[PASS] balanced: 36 triangles per tree
+[PASS] fast: 20 triangles per tree
+[PASS] Tree reproducibility, forest mask, cell ownership, terrain contact and two glyph pipelines
+[PASS] Solid Earth rectangle: 14 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Solid Earth irregular outline + hole: 30 perimeter edges, 1 corner contacts, closed VTK mesh
+[PASS] Solid Earth islands + corner contacts: 16 perimeter edges, 2 corner contacts, closed VTK mesh
+[PASS] Solid Earth detail-size synthetic grid: 1100 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Native VTK actor/mapper and shared arrival-colour legend registration
+[PASS] Persistent VTK fire mesh: all 61 prefixes, zero, backward seek, repeat and immutable scalars
+[PASS] Camera-priority scheduling: all checkpoints retained after deferral
+[PASS] Default camera reset: repeated restores, both projections, playback and visibility unchanged
+[PASS] UI matrix and exception restoration (mock rendering; not performance evidence)
+[PASS] Synthetic geometry and cluster-selection unit checks
+[PASS] Playback logic: all 61 states, pause, resume, seek, reset, replay
+[PASS] full: 72 triangles per tree
+[PASS] balanced: 36 triangles per tree
+[PASS] fast: 20 triangles per tree
+[PASS] Tree reproducibility, forest mask, cell ownership, terrain contact and two glyph pipelines
+[PASS] Solid Earth rectangle: 14 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Solid Earth irregular outline + hole: 30 perimeter edges, 1 corner contacts, closed VTK mesh
+[PASS] Solid Earth islands + corner contacts: 16 perimeter edges, 2 corner contacts, closed VTK mesh
+[PASS] Solid Earth detail-size synthetic grid: 1100 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Native VTK actor/mapper and shared arrival-colour legend registration
+[PASS] Persistent VTK fire mesh: all 61 prefixes, zero, backward seek, repeat and immutable scalars
+[PASS] Camera-priority scheduling: all checkpoints retained after deferral
+[PASS] Default camera reset: repeated restores, both projections, playback and visibility unchanged
+[PASS] All eight original checksums
+[PASS] Raster alignment, all fuel counts, states and 157 FIRMS seeds
+[PASS] All 61 recorded growth counts and projected areas
+Pixel area (m2): 831.8762352909858
+00:00 | 157 reached cells | 0.130605 km2
+05:00 | 1,702 reached cells | 1.415853 km2
+10:00 | 5,277 reached cells | 4.389811 km2
+15:00 | 9,893 reached cells | 8.229752 km2
+20:00 | 15,055 reached cells | 12.523897 km2
+25:00 | 20,636 reached cells | 17.166598 km2
+30:00 | 26,880 reached cells | 22.360833 km2
+Automatically selected detail window: (640, 896, 1664, 1920) | final reached: 3882
+[PASS] Solid Earth: 1,020 boundary edges | 138,210 shell triangles | 0 corner contacts | floor 960.00 | thickness 350 display m
+Mesh vertices: 65536 | triangles: 130050
+Overlay final points: 3882 | actual DEM fallback: 0
+[PASS] Original cell-centre XY preserved in overlay
+Eligible forest cells: 58306 | illustrative trees: 12000 | seed: 2027
+[PASS] All tree bases on rendered terrain; unique valid forest cells
+Tree quality: balanced | tree triangles: 432,000 | terrain + tree triangles: 562,050
+[PASS] Two instanced vegetation actors constructed
+[PASS] Direct VTK fire mapper registered: 3,882 points
+P: play/pause | 0: reset time | v: reset view | drag slider: seek and pause | t: trees | b: Earth block | s: screenshot | d: profile
+K: controlled render benchmark (pause first) | timed render path: native
+HUD mode: fixed | slider label: visible
+Target display interval: 0.5 seconds per 30 model seconds
+[PASS] Launch camera saved; V restores the original view
+Camera-priority playback: enabled; defer during camera interaction and 150 ms after motion
+Playback: playing | model seconds: 0
+[0m[33m2027-01-02 02:58:41.057 (  24.586s) [           B194C] vtkInteractorStyle.cxx:933   WARN| vtkInteractorStyleTrackballCamera (0x76cf155c00): no current renderer on the interactor style.[0m
+Playback: complete at 1800 seconds
+========== STEP 07B PLAYBACK PROFILE ==========
+Camera-priority deferred timer checks: 0
+trees=on, base=on | frames=60 | connectivity changes=60
+  update median/p95: 1.9/2.1 ms | render median/p95: 25.0/34.9 ms
+  uninterrupted frame gap median/p95: 587.2/607.2 ms
+Render timings are CPU-side render-call durations, not GPU-only timings.
+Screenshot: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/visualization-3d/wildfire_ui_optimized_balanced_12000_detail_1800s_on_base_on.png
+========== STEP 07B PLAYBACK PROFILE ==========
+Camera-priority deferred timer checks: 0
+trees=on, base=on | frames=60 | connectivity changes=60
+  update median/p95: 1.9/2.1 ms | render median/p95: 25.0/34.9 ms
+  uninterrupted frame gap median/p95: 587.2/607.2 ms
+Render timings are CPU-side render-call durations, not GPU-only timings.
+Playback raw CSV: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-07B.4/step07b4_package/run-u1ZsXX/step07b4-playback-1798838989681920000.csv
+[PASS] Preview window returned normally
+[PASS] All eight originals unchanged
+[PASS] WILDFIRE UI OPTIMIZATION PREVIEW COMPLETE
+[PASS] Branch, HEAD, master and protected tag unchanged
+Evidence directory: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-07B.4/step07b4_package/run-u1ZsXX

@@ -1,0 +1,15 @@
+[PASS] Synthetic geometry and cluster-selection unit checks
+[PASS] Playback logic: all 61 states, pause, resume, seek, reset, replay
+[PASS] full: 72 triangles per tree
+[PASS] balanced: 36 triangles per tree
+[PASS] fast: 20 triangles per tree
+[PASS] Tree reproducibility, forest mask, cell ownership, terrain contact and two glyph pipelines
+[PASS] Solid Earth rectangle: 14 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Solid Earth irregular outline + hole: 30 perimeter edges, 1 corner contacts, closed VTK mesh
+[PASS] Solid Earth islands + corner contacts: 16 perimeter edges, 2 corner contacts, closed VTK mesh
+[PASS] Solid Earth detail-size synthetic grid: 1100 perimeter edges, 0 corner contacts, closed VTK mesh
+[PASS] Native VTK actor/mapper and shared arrival-colour legend registration
+[PASS] Persistent VTK fire mesh: all 61 prefixes, zero, backward seek, repeat and immutable scalars
+[PASS] Camera-priority scheduling: all checkpoints retained after deferral
+[PASS] Default camera reset: repeated restores, both projections, playback and visibility unchanged
+[PASS] UI matrix and exception restoration (mock rendering; not performance evidence)
