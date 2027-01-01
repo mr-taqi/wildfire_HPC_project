@@ -1,0 +1,51 @@
+========== MPI CONFIGURATION ==========
+MPI ranks: 1
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Initial burning: 157
+Initial unburned: 4702969
+Excluded: 4512620
+Non-burnable: 72846
+Requested steps: 60
+Timestep seconds: 30
+[PASS] Complete weather-domain mapping
+Scenario parameters: explicit
+reference_rate=0.20000000000000001
+wind_coefficient=0.14999999999999999
+slope_coefficient=2
+humidity_coefficient=1
+reference_humidity=50
+maximum_rate=1
+diagonal_minimum_wind=1
+diagonal_maximum_angle=45
+Step: 1 | Newly ignited: 67 | Total reached: 224
+Step: 10 | Newly ignited: 692 | Total reached: 4351
+Step: 20 | Newly ignited: 994 | Total reached: 12968
+Step: 30 | Newly ignited: 1183 | Total reached: 23563
+Step: 40 | Newly ignited: 1316 | Total reached: 36126
+Step: 50 | Newly ignited: 1529 | Total reached: 50398
+Step: 60 | Newly ignited: 1660 | Total reached: 66243
+
+========== MPI CORRECTNESS ==========
+[PASS] Geographical barriers preserved
+[PASS] Historical ignitions preserved
+[PASS] Persistent arrival validity
+[PASS] Global state accounting
+
+========== EXECUTION SUMMARY ==========
+MPI ranks: 1
+Initial burning cells: 157
+Newly ignited cells: 66086
+Final burning cells: 66243
+Final unburned cells: 4636883
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.609311
+Weather snapshot seconds: 0.000116
+Propagation seconds: 8.538322
+Simulation loop seconds: 8.538709
+Final audit seconds: 0.035120
+Output seconds: 0.071549
+Physical model calibration: EXPERIMENTAL
+MPI HISTORICAL ENVIRONMENTAL SIMULATION PASSED

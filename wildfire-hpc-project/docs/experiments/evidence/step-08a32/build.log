@@ -1,0 +1,73 @@
+[  1%] Building CXX object CMakeFiles/wildfire_core.dir/src/Grid.cpp.o
+[  3%] Building CXX object CMakeFiles/wildfire_core.dir/src/FireState.cpp.o
+[  5%] Building CXX object CMakeFiles/wildfire_core.dir/src/SequentialRunner.cpp.o
+[  7%] Building CXX object CMakeFiles/wildfire_core.dir/src/SpreadModel.cpp.o
+[  9%] Building CXX object CMakeFiles/wildfire_core.dir/src/HistoricalIgnition.cpp.o
+[ 11%] Building CXX object CMakeFiles/wildfire_core.dir/src/WeatherData.cpp.o
+[ 13%] Building CXX object CMakeFiles/wildfire_core.dir/src/EnvironmentalSpread.cpp.o
+[ 15%] Building CXX object CMakeFiles/wildfire_core.dir/src/ScenarioConfig.cpp.o
+[ 17%] Building CXX object CMakeFiles/wildfire_core.dir/src/EnvironmentalRunner.cpp.o
+[ 19%] Linking CXX static library libwildfire_core.a
+[ 19%] Built target wildfire_core
+[ 21%] Building CXX object CMakeFiles/wildfire_sim.dir/src/main.cpp.o
+[ 23%] Building CXX object CMakeFiles/test_grid.dir/tests/test_grid.cpp.o
+[ 25%] Building CXX object CMakeFiles/test_fire_state.dir/tests/test_fire_state.cpp.o
+[ 26%] Building CXX object CMakeFiles/test_spread_model.dir/tests/test_spread_model.cpp.o
+[ 28%] Linking CXX executable test_grid
+[ 30%] Linking CXX executable wildfire_sim
+[ 32%] Linking CXX executable test_fire_state
+[ 34%] Linking CXX executable test_spread_model
+[ 34%] Built target test_fire_state
+[ 34%] Built target wildfire_sim
+[ 34%] Built target test_grid
+[ 34%] Built target test_spread_model
+[ 36%] Building CXX object CMakeFiles/test_simulation_correctness.dir/tests/test_simulation_correctness.cpp.o
+[ 38%] Building CXX object CMakeFiles/test_sequential_runner.dir/tests/test_sequential_runner.cpp.o
+[ 40%] Building CXX object CMakeFiles/test_arrival_time.dir/tests/test_arrival_time.cpp.o
+[ 42%] Building CXX object CMakeFiles/test_historical_ignition.dir/tests/test_historical_ignition.cpp.o
+[ 44%] Linking CXX executable test_sequential_runner
+[ 46%] Linking CXX executable test_simulation_correctness
+[ 48%] Linking CXX executable test_arrival_time
+[ 48%] Built target test_sequential_runner
+[ 48%] Built target test_simulation_correctness
+[ 48%] Built target test_arrival_time
+[ 50%] Building CXX object CMakeFiles/test_weather_data.dir/tests/test_weather_data.cpp.o
+[ 51%] Building CXX object CMakeFiles/wildfire_weather_validate.dir/src/weather_validate_main.cpp.o
+[ 53%] Building CXX object CMakeFiles/test_environmental_spread.dir/tests/test_environmental_spread.cpp.o
+[ 55%] Linking CXX executable test_historical_ignition
+[ 55%] Built target test_historical_ignition
+[ 57%] Building CXX object CMakeFiles/test_scenario_config.dir/tests/test_scenario_config.cpp.o
+[ 59%] Linking CXX executable test_environmental_spread
+[ 59%] Built target test_environmental_spread
+[ 61%] Linking CXX executable test_weather_data
+[ 63%] Building CXX object CMakeFiles/test_environmental_runner.dir/tests/test_environmental_runner.cpp.o
+[ 63%] Built target test_weather_data
+[ 65%] Linking CXX executable test_scenario_config
+[ 67%] Building CXX object CMakeFiles/wildfire_mpi.dir/src/DomainDecomposition.cpp.o
+[ 69%] Linking CXX executable wildfire_weather_validate
+[ 69%] Built target test_scenario_config
+[ 71%] Building CXX object CMakeFiles/wildfire_portable_sequential_sim.dir/src/portable_sequential_sim_main.cpp.o
+[ 71%] Built target wildfire_weather_validate
+[ 73%] Building CXX object CMakeFiles/wildfire_mpi.dir/src/HaloExchange.cpp.o
+[ 75%] Building CXX object CMakeFiles/wildfire_mpi.dir/src/MPIEnvironmentalRunner.cpp.o
+[ 76%] Linking CXX executable test_environmental_runner
+[ 76%] Built target test_environmental_runner
+[ 78%] Linking CXX static library libwildfire_mpi.a
+[ 80%] Linking CXX executable wildfire_portable_sequential_sim
+[ 80%] Built target wildfire_mpi
+[ 80%] Built target wildfire_portable_sequential_sim
+[ 82%] Building CXX object CMakeFiles/test_domain_decomposition.dir/tests/test_domain_decomposition.cpp.o
+[ 84%] Building CXX object CMakeFiles/test_halo_exchange.dir/tests/test_halo_exchange.cpp.o
+[ 86%] Building CXX object CMakeFiles/test_environmental_mpi.dir/tests/test_environmental_mpi.cpp.o
+[ 88%] Building CXX object CMakeFiles/wildfire_mpi_environmental_sim.dir/src/mpi_environmental_sim_main.cpp.o
+[ 90%] Linking CXX executable test_domain_decomposition
+[ 92%] Linking CXX executable test_halo_exchange
+[ 92%] Built target test_domain_decomposition
+[ 94%] Linking CXX executable test_environmental_mpi
+[ 96%] Building CXX object CMakeFiles/wildfire_mpi_weak_scaling.dir/src/mpi_weak_scaling_main.cpp.o
+[ 96%] Built target test_halo_exchange
+[ 96%] Built target test_environmental_mpi
+[ 98%] Linking CXX executable wildfire_mpi_environmental_sim
+[ 98%] Built target wildfire_mpi_environmental_sim
+[100%] Linking CXX executable wildfire_mpi_weak_scaling
+[100%] Built target wildfire_mpi_weak_scaling

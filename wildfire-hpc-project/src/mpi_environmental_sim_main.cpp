@@ -1,6 +1,7 @@
 #include "PortableGrid.hpp"
 #include "MPIEnvironmentalRunner.hpp"
 #include "WeatherData.hpp"
+#include "ScenarioConfig.hpp"
 
 #include <mpi.h>
 
@@ -12,6 +13,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <sstream>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -201,15 +203,42 @@ int main(int argc, char** argv) {
 
     try {
 
+        bool explicit_scenario = false;
+        std::string scenario_path;
+        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
+            explicit_scenario = true;
+            scenario_path = argv[argc - 1];
+            argc -= 2;
+        }
         portableRequire(
-
-            argc == 6 || argc == 7,
-
+            argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
             "Usage: wildfire_mpi_environmental_sim "
             "<grid.bin> <weather.bin> "
             "<start_epoch> <duration_seconds> "
-            "<timestep_seconds> [output_prefix]"
+            "<timestep_seconds> [output_prefix] [--scenario <file>]"
         );
+
+        // Rank zero is the only reader of the scenario file. Broadcast the
+        // canonical round-trip representation, not a padded C++ struct.
+        // Any validation failure follows the existing MPI_Abort error path.
+        std::string canonical;
+        if (rank == 0) {
+            const auto selected = explicit_scenario
+                ? loadScenario(scenario_path) : SpreadParameters{};
+            std::ostringstream serialized;
+            writeScenario(serialized, selected);
+            canonical = serialized.str();
+            portableRequire(!canonical.empty() && canonical.size() <= 4096,
+                            "Invalid canonical scenario length");
+        }
+        int length = static_cast<int>(canonical.size());
+        checkMPI(MPI_Bcast(&length, 1, MPI_INT, 0, MPI_COMM_WORLD));
+        portableRequire(length > 0 && length <= 4096,
+                        "Invalid broadcast scenario length");
+        canonical.resize(static_cast<std::size_t>(length));
+        checkMPI(MPI_Bcast(canonical.data(), length, MPI_CHAR, 0, MPI_COMM_WORLD));
+        std::istringstream scenario_stream(canonical);
+        const auto parameters = parseScenario(scenario_stream);
 
         const auto start = positiveInteger(argv[3]);
 
@@ -456,7 +485,7 @@ int main(int argc, char** argv) {
 
             std::move(environment),
 
-            SpreadParameters{},
+            parameters,
 
             MPI_COMM_WORLD
         );
@@ -497,6 +526,10 @@ int main(int argc, char** argv) {
                 << "[PASS] Complete weather-domain mapping"
 
                 << std::endl;
+            std::cout << "Scenario parameters: "
+                      << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
+            writeScenario(std::cout, parameters);
+            std::cout.flush();
         }
 
         checkMPI(MPI_Barrier(MPI_COMM_WORLD));

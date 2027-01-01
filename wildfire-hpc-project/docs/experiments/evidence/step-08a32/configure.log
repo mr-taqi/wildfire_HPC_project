@@ -1,0 +1,12 @@
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found MPI_CXX: /opt/homebrew/Cellar/open-mpi/5.0.11/lib/libmpi.dylib (found version "3.1")
+-- Found MPI: TRUE (found version "3.1") found components: CXX
+-- Found Python3: /Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/.venv/bin/python (found version "3.15.3") found components: Interpreter
+-- Configuring done (1.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a32-run-ejubrp1x/build

@@ -1,0 +1,53 @@
+Test project /Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a32-run-ejubrp1x/build
+      Start  1: test_grid
+ 1/24 Test  #1: test_grid ........................   Passed    0.33 sec
+      Start  2: test_fire_state
+ 2/24 Test  #2: test_fire_state ..................   Passed    0.28 sec
+      Start  3: test_spread_model
+ 3/24 Test  #3: test_spread_model ................   Passed    0.27 sec
+      Start  4: test_sequential_runner
+ 4/24 Test  #4: test_sequential_runner ...........   Passed    0.27 sec
+      Start  5: test_simulation_correctness
+ 5/24 Test  #5: test_simulation_correctness ......   Passed    0.37 sec
+      Start  6: test_arrival_time
+ 6/24 Test  #6: test_arrival_time ................   Passed    0.27 sec
+      Start  7: test_historical_ignition
+ 7/24 Test  #7: test_historical_ignition .........   Passed    0.34 sec
+      Start  8: test_weather_data
+ 8/24 Test  #8: test_weather_data ................   Passed    0.31 sec
+      Start  9: test_environmental_spread
+ 9/24 Test  #9: test_environmental_spread ........   Passed    0.30 sec
+      Start 10: test_scenario_config
+10/24 Test #10: test_scenario_config .............   Passed    0.31 sec
+      Start 11: test_environmental_runner
+11/24 Test #11: test_environmental_runner ........   Passed    0.28 sec
+      Start 12: test_domain_decomposition
+12/24 Test #12: test_domain_decomposition ........   Passed   12.97 sec
+      Start 13: test_halo_exchange_1
+13/24 Test #13: test_halo_exchange_1 .............   Passed    0.43 sec
+      Start 14: test_halo_exchange_2
+14/24 Test #14: test_halo_exchange_2 .............   Passed    0.11 sec
+      Start 15: test_halo_exchange_3
+15/24 Test #15: test_halo_exchange_3 .............   Passed    0.09 sec
+      Start 16: test_halo_exchange_4
+16/24 Test #16: test_halo_exchange_4 .............   Passed    0.10 sec
+      Start 17: test_halo_exchange_8
+17/24 Test #17: test_halo_exchange_8 .............   Passed    0.14 sec
+      Start 18: test_environmental_mpi_1
+18/24 Test #18: test_environmental_mpi_1 .........   Passed    0.40 sec
+      Start 19: test_environmental_mpi_2
+19/24 Test #19: test_environmental_mpi_2 .........   Passed    0.10 sec
+      Start 20: test_environmental_mpi_3
+20/24 Test #20: test_environmental_mpi_3 .........   Passed    0.10 sec
+      Start 21: test_environmental_mpi_4
+21/24 Test #21: test_environmental_mpi_4 .........   Passed    0.10 sec
+      Start 22: test_environmental_mpi_8
+22/24 Test #22: test_environmental_mpi_8 .........   Passed    0.16 sec
+      Start 23: test_project_runner
+23/24 Test #23: test_project_runner ..............   Passed    0.11 sec
+      Start 24: test_cuda_workflow
+24/24 Test #24: test_cuda_workflow ...............   Passed    0.10 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =  18.28 sec

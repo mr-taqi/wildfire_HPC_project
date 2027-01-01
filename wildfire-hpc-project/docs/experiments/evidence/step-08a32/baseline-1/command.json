@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "/opt/homebrew/bin/mpiexec",
+    "-n",
+    "1",
+    "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a32-run-ejubrp1x/build/wildfire_mpi_environmental_sim",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_010a/nainital_grid_v1.bin",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/era5/cpp_input/nainital_weather_v1.bin",
+    "1714122000",
+    "1800",
+    "30",
+    "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a32-run-ejubrp1x/baseline-1/result",
+    "--scenario",
+    "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/configs/scenarios/baseline.conf"
+  ],
+  "environment": {
+    "WILDFIRE_EXECUTION_MODE": "sequential",
+    "OMP_NUM_THREADS": "1",
+    "OMP_DYNAMIC": "FALSE"
+  }
+}

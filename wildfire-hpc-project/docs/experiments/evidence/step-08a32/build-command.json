@@ -1,0 +1,17 @@
+[
+  "cmake",
+  "-S",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project",
+  "-B",
+  "/Users/taqiuddinsyed/Downloads/Wildfire-HPC/Step-08A/step08a32-run-ejubrp1x/build",
+  "-DCMAKE_BUILD_TYPE=Release",
+  "-DBUILD_TESTING=ON",
+  "-DWILDFIRE_ENABLE_OPENMP=OFF",
+  "-DWILDFIRE_ENABLE_GDAL=OFF",
+  "-DWILDFIRE_ENABLE_MPI=ON",
+  "-DWILDFIRE_ENABLE_CUDA=OFF",
+  "-DWILDFIRE_ENABLE_RUNNER_TESTS=ON",
+  "-DPython3_EXECUTABLE=/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/.venv/bin/python",
+  "-DMPI_CXX_COMPILER=/opt/homebrew/bin/mpicxx",
+  "-DMPIEXEC_EXECUTABLE=/opt/homebrew/bin/mpiexec"
+]

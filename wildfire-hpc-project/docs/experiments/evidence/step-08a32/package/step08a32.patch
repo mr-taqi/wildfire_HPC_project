@@ -1,0 +1,205 @@
+diff --git a/wildfire-hpc-project/src/mpi_environmental_sim_main.cpp b/wildfire-hpc-project/src/mpi_environmental_sim_main.cpp
+--- a/wildfire-hpc-project/src/mpi_environmental_sim_main.cpp
++++ b/wildfire-hpc-project/src/mpi_environmental_sim_main.cpp
+@@ -1,6 +1,7 @@
+ #include "PortableGrid.hpp"
+ #include "MPIEnvironmentalRunner.hpp"
+ #include "WeatherData.hpp"
++#include "ScenarioConfig.hpp"
+ 
+ #include <mpi.h>
+ 
+@@ -12,6 +13,7 @@
+ #include <iostream>
+ #include <limits>
+ #include <stdexcept>
++#include <sstream>
+ #include <string>
+ #include <system_error>
+ #include <utility>
+@@ -201,15 +203,42 @@
+ 
+     try {
+ 
++        bool explicit_scenario = false;
++        std::string scenario_path;
++        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
++            explicit_scenario = true;
++            scenario_path = argv[argc - 1];
++            argc -= 2;
++        }
+         portableRequire(
+-
+-            argc == 6 || argc == 7,
+-
++            argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
+             "Usage: wildfire_mpi_environmental_sim "
+             "<grid.bin> <weather.bin> "
+             "<start_epoch> <duration_seconds> "
+-            "<timestep_seconds> [output_prefix]"
+-        );
++            "<timestep_seconds> [output_prefix] [--scenario <file>]"
++        );
++
++        // Rank zero is the only reader of the scenario file. Broadcast the
++        // canonical round-trip representation, not a padded C++ struct.
++        // Any validation failure follows the existing MPI_Abort error path.
++        std::string canonical;
++        if (rank == 0) {
++            const auto selected = explicit_scenario
++                ? loadScenario(scenario_path) : SpreadParameters{};
++            std::ostringstream serialized;
++            writeScenario(serialized, selected);
++            canonical = serialized.str();
++            portableRequire(!canonical.empty() && canonical.size() <= 4096,
++                            "Invalid canonical scenario length");
++        }
++        int length = static_cast<int>(canonical.size());
++        checkMPI(MPI_Bcast(&length, 1, MPI_INT, 0, MPI_COMM_WORLD));
++        portableRequire(length > 0 && length <= 4096,
++                        "Invalid broadcast scenario length");
++        canonical.resize(static_cast<std::size_t>(length));
++        checkMPI(MPI_Bcast(canonical.data(), length, MPI_CHAR, 0, MPI_COMM_WORLD));
++        std::istringstream scenario_stream(canonical);
++        const auto parameters = parseScenario(scenario_stream);
+ 
+         const auto start = positiveInteger(argv[3]);
+ 
+@@ -456,7 +485,7 @@
+ 
+             std::move(environment),
+ 
+-            SpreadParameters{},
++            parameters,
+ 
+             MPI_COMM_WORLD
+         );
+@@ -497,6 +526,10 @@
+                 << "[PASS] Complete weather-domain mapping"
+ 
+                 << std::endl;
++            std::cout << "Scenario parameters: "
++                      << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
++            writeScenario(std::cout, parameters);
++            std::cout.flush();
+         }
+ 
+         checkMPI(MPI_Barrier(MPI_COMM_WORLD));
+diff --git a/wildfire-hpc-project/tests/test_scenario_mpi_cli.py b/wildfire-hpc-project/tests/test_scenario_mpi_cli.py
+new file mode 100644
+--- /dev/null
++++ b/wildfire-hpc-project/tests/test_scenario_mpi_cli.py
+@@ -0,0 +1,101 @@
++"""Multi-row scenario integration: compare MPI rank counts with sequential arrays."""
++import argparse
++import os
++from pathlib import Path
++import struct
++import subprocess
++import tempfile
++
++
++def require(ok, message):
++    if not ok:
++        raise RuntimeError(message)
++
++
++def fixture(root):
++    rows, cols = 9, 8
++    n = rows * cols
++    grid, weather = root / 'grid.bin', root / 'weather.bin'
++    states = bytearray(n)
++    states[2 * cols + 1] = states[5 * cols + 6] = 1
++    grid.write_bytes(struct.pack('<8sQQdd', b'WFGRID01', rows, cols, 10., 10.)
++                     + states + bytes([1] * n) + struct.pack(f'<{n}d', *([1000.] * n)))
++    weather.write_bytes(struct.pack('<8s7I2q', b'WFWTHR01', 1, rows, cols, 2, 2, 2, n, 10000, 13600)
++                        + struct.pack('<32d', *([0.] * 16 + [293.15] * 16))
++                        + struct.pack(f'<{n}I', *range(n)) + bytes(n)
++                        + struct.pack(f'<{4*n}f', *([0.] * (2*n) + [1.] * n + [0.] * n)))
++    return grid, weather
++
++
++def main():
++    p = argparse.ArgumentParser()
++    p.add_argument('sequential', type=Path)
++    p.add_argument('mpi', type=Path)
++    p.add_argument('launcher', type=Path)
++    args = p.parse_args()
++    configs = Path(__file__).resolve().parents[1] / 'configs/scenarios'
++    env = dict(os.environ, WILDFIRE_EXECUTION_MODE='sequential', OMP_NUM_THREADS='1')
++    with tempfile.TemporaryDirectory() as tmp:
++        root = Path(tmp)
++        grid, weather = fixture(root)
++        def run(name, ranks, config=None, valid=True, output=True, extra=()):
++            prefix = root / name
++            cmd = ([str(args.launcher), '-n', str(ranks), str(args.mpi)] if ranks
++                   else [str(args.sequential)])
++            cmd += [str(grid), str(weather), '10000', '300', '30']
++            if output:
++                cmd.append(str(prefix))
++            if config is not None:
++                cmd += ['--scenario', str(config)]
++            cmd += list(extra)
++            result = subprocess.run(cmd, env=env, text=True, capture_output=True, timeout=120)
++            files = [Path(str(prefix) + suffix) for suffix in ('_state.bin', '_arrival.bin')]
++            if not valid:
++                require(result.returncode != 0 and not any(f.exists() for f in files),
++                        'Invalid invocation accepted: ' + name)
++                require(('scenario' in result.stderr.lower() or 'usage:' in result.stderr.lower()),
++                        'Failure did not identify scenario/usage: ' + result.stderr)
++                return
++            require(result.returncode == 0, result.stdout + result.stderr)
++            lines = result.stdout.splitlines()
++            if ranks:
++                require(lines.count(f'MPI ranks: {ranks}') == 2, 'Rank count mismatch')
++                require('MPI HISTORICAL ENVIRONMENTAL SIMULATION PASSED' in lines, 'MPI completion missing')
++            if not output:
++                require(not any(f.exists() for f in files), 'Unexpected output')
++                return
++            arrays = tuple(f.read_bytes() for f in files)
++            parameters = tuple(line for line in lines if '=' in line and line.split('=', 1)[0] in keys)
++            require(len(parameters) == 8, 'Missing effective parameter record')
++            return arrays, parameters
++
++        custom = root / 'custom.conf'
++        values = {'reference_rate': .16, 'wind_coefficient': .21, 'slope_coefficient': 1.7,
++                  'humidity_coefficient': .8, 'reference_humidity': 55., 'maximum_rate': .8,
++                  'diagonal_minimum_wind': 1.2, 'diagonal_maximum_angle': 35.}
++        keys = set(values)
++        custom.write_text(''.join(f'{k}={v}\n' for k, v in values.items()))
++        counts = []
++        for name, config in [('baseline', configs/'baseline.conf'),
++                             ('reference_rate_high', configs/'reference_rate_high.conf'),
++                             ('custom', custom)]:
++            ref = run(name+'-seq', 0, config)
++            counts.append(ref[0][0].count(1))
++            require(ref[0][0][3*8+1] == 1, 'Fixture must propagate across a four-rank row boundary')
++            for ranks in (1, 2, 4):
++                require(run(f'{name}-{ranks}', ranks, config) == ref, 'MPI output or effective parameters differ')
++                print(f'[PASS] {name}: {ranks} ranks, both arrays and effective parameters identical')
++            if name == 'baseline':
++                require(run('implicit', 4) == ref, 'Implicit defaults differ')
++        require(counts[1] > counts[0], 'Sensitivity fixture did not distinguish rates')
++        print(f'[PASS] Multi-row sensitivity: {counts[0]} vs {counts[1]} cells')
++        run('no-prefix', 2, configs/'baseline.conf', output=False)
++        invalid = root / 'invalid.conf'; invalid.write_text('reference_rate=0\n')
++        run('invalid', 4, invalid, valid=False)
++        run('missing', 4, root/'missing.conf', valid=False)
++        run('malformed', 2, output=False, extra=('--scenario',), valid=False)
++        print('[PASS] Implicit defaults, optional output and invalid invocation checks')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/wildfire-hpc-project/docs/experiments/015_mpi_scenario_configuration.md b/wildfire-hpc-project/docs/experiments/015_mpi_scenario_configuration.md
+new file mode 100644
+--- /dev/null
++++ b/wildfire-hpc-project/docs/experiments/015_mpi_scenario_configuration.md
+@@ -0,0 +1,7 @@
++# Step 08A.3.2 — MPI scenario configuration
++
++The existing MPI application now accepts an optional trailing `--scenario <file>` after the optional output prefix. The original invocation retains the eight legacy defaults. Rank zero loads and validates the scenario using `ScenarioConfig`, then broadcasts its canonical round-trip text (length and bytes). All ranks parse and validate that same text before constructing `MPIEnvironmentalRunner`. Configuration errors use the application's existing MPI abort path, before simulation outputs are opened. The setup broadcast is outside the propagation timer.
++
++The row decomposition, halo exchanges, environmental spread model, timestep updates, weather mapping, global reductions and distributed output layout are unchanged. Each rank receives identical coefficients; the global reached set must be independent of rank count for the same inputs. The test fixture has nine rows, two initial ignitions and propagation across partition boundaries. It compares complete state and arrival arrays and effective coefficients for baseline, high-rate and all-eight-custom scenarios at one, two and four ranks. It additionally checks implicit defaults, optional output and missing/invalid configuration handling.
++
++The historical acceptance targets are the Step 08A.2 hashes for both scenarios, verified across one, two and four ranks. Record maximum accumulated propagation duration across ranks (the existing timer); preliminary rank scaling is `S_p = T_1 / T_p` and `E_p = 100 S_p / p`. A single run per case is not a formal benchmark. The model remains experimental and uncalibrated. Full-domain MPI measurements and results will be documented only after the tests run.

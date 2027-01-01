@@ -1,0 +1,11 @@
+[PASS] baseline: 1 ranks, both arrays and effective parameters identical
+[PASS] baseline: 2 ranks, both arrays and effective parameters identical
+[PASS] baseline: 4 ranks, both arrays and effective parameters identical
+[PASS] reference_rate_high: 1 ranks, both arrays and effective parameters identical
+[PASS] reference_rate_high: 2 ranks, both arrays and effective parameters identical
+[PASS] reference_rate_high: 4 ranks, both arrays and effective parameters identical
+[PASS] custom: 1 ranks, both arrays and effective parameters identical
+[PASS] custom: 2 ranks, both arrays and effective parameters identical
+[PASS] custom: 4 ranks, both arrays and effective parameters identical
+[PASS] Multi-row sensitivity: 10 vs 41 cells
+[PASS] Implicit defaults, optional output and invalid invocation checks
