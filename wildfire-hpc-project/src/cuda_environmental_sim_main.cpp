@@ -1,5 +1,6 @@
 #include "CUDAEnvironmentalRunner.hpp"
 #include "PortableGrid.hpp"
+#include "ScenarioConfig.hpp"
 #include "WeatherData.hpp"
 
 #include <charconv>
@@ -46,9 +47,16 @@ void writeArray(const std::string& path, const std::vector<T>& values) {
 
 int main(int argc, char** argv) {
     try {
-        portableRequire(argc == 6 || argc == 7,
+        SpreadParameters parameters{};
+        bool explicit_scenario = false;
+        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
+            parameters = loadScenario(argv[argc - 1]);
+            explicit_scenario = true;
+            argc -= 2;
+        }
+        portableRequire(argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
             "Usage: wildfire_cuda_environmental_sim <grid.bin> <weather.bin> "
-            "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix]");
+            "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix] [--scenario <file>]");
         const auto start = positiveInteger(argv[3]);
         const auto duration = positiveInteger(argv[4]);
         const auto dt = positiveInteger(argv[5]);
@@ -113,7 +121,7 @@ int main(int argc, char** argv) {
 
         CUDAEnvironmentalRunner runner(*fire, header.pixel_width,
             header.pixel_height, static_cast<double>(dt), environment,
-            SpreadParameters{});
+            parameters);
         fire.reset();
         std::vector<EnvironmentalCell>().swap(environment);
 
@@ -130,6 +138,11 @@ int main(int argc, char** argv) {
                   << "Requested steps: " << steps << "\n"
                   << "Timestep seconds: " << dt << "\n"
                   << "[PASS] Complete weather-domain mapping" << std::endl;
+
+        std::cout << "Scenario parameters: "
+                  << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
+        writeScenario(std::cout, parameters);
+        std::cout.flush();
 
         const auto simulation_start = Clock::now();
         double snapshot_seconds = 0.0, propagation_seconds = 0.0;

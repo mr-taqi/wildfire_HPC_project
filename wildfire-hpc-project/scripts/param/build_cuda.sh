@@ -38,6 +38,7 @@ CORE=(
     WeatherData
     EnvironmentalSpread
     EnvironmentalRunner
+    ScenarioConfig
 )
 
 for name in "${CORE[@]}"; do

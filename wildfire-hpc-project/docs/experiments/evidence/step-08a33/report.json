@@ -1,0 +1,69 @@
+{
+  "job_id": "197521",
+  "platform": "Linux-4.18.0-513.5.1.el8_9.x86_64-x86_64-with-glibc2.28",
+  "checkpoint": "170c5ad7e6ee8730390681f2bd54d468e8292075",
+  "input_sha256": [
+    "349157534b37ad1922aaf53984dc61051864c0a3b9dde65606cf0e81414498f7",
+    "1fa5e28bf2a3571e9a3808221f3c5154717bbcb14190b7ba83ba5adedb04ba7b"
+  ],
+  "binary_sha256": {
+    "wildfire_portable_sequential_sim": "e462b821e3ddddb1d01b1859ca20ed8c9d008e351eedf7bd6bb05fa296213f54",
+    "wildfire_cuda_environmental_sim": "b65e69c520e74fa2d6b5b0c66ab6e7cdb090149838052dcd91f9d695c10d175e",
+    "test_environmental_cuda": "024638b2fcfae9dc81e7e680607eeff73673f829748026fe3cc2e89c66a8e0db"
+  },
+  "config_sha256": {
+    "baseline": "d94127b9bdd56a9060fefb41c76cab15a4858e12a86902ed112759e3c1781ad3",
+    "reference_rate_high": "f9e206453434e9a3bc2eed2a67883130eee48e35140164d9f0c66c3a8b02b33d"
+  },
+  "cases": [
+    {
+      "scenario": "baseline",
+      "backend": "sequential",
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "propagation_seconds": 11.798397,
+      "setup_seconds": 0.753948,
+      "simulation_loop_seconds": 11.798572,
+      "final_audit_seconds": 0.116531,
+      "output_seconds": 0.463401
+    },
+    {
+      "scenario": "baseline",
+      "backend": "cuda",
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "propagation_seconds": 0.06115,
+      "setup_seconds": 1.090973,
+      "simulation_loop_seconds": 0.061238,
+      "final_audit_seconds": 0.034303,
+      "output_seconds": 0.363392
+    },
+    {
+      "scenario": "reference_rate_high",
+      "backend": "sequential",
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "propagation_seconds": 11.82791,
+      "setup_seconds": 0.724216,
+      "simulation_loop_seconds": 11.828096,
+      "final_audit_seconds": 0.1166,
+      "output_seconds": 0.45749
+    },
+    {
+      "scenario": "reference_rate_high",
+      "backend": "cuda",
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "propagation_seconds": 0.081471,
+      "setup_seconds": 1.099981,
+      "simulation_loop_seconds": 0.081561,
+      "final_audit_seconds": 0.034079,
+      "output_seconds": 0.356452
+    }
+  ],
+  "formal_benchmark": false
+}
