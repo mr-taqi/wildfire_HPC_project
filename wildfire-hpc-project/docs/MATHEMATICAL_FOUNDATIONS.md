@@ -4740,3 +4740,29 @@ The recorded PARAM and MacBook results come from the previously verified
 experiment logs and local reports, not from a newly repeated GPU simulation
 during the document audit. See `FINAL_SOURCE_AUDIT.md` for the independent
 review checks and limitations.
+
+
+## 82. Configurable weather perturbations and controlled sensitivity
+
+After historical weather interpolation, apply a nonnegative wind multiplier m
+and a clockwise direction offset theta to the east/north velocity components:
+
+    u' = m (u cos(theta) + v sin(theta))
+    v' = m (-u sin(theta) + v cos(theta))
+
+Theta is converted from degrees to radians. Positive rotation is clockwise
+for the direction of motion, not a meteorological wind-from bearing.
+Apply the same rotation and scaling to the projected wind pair; update wind
+speed consistently. The effective relative humidity is
+RH' = clamp(RH + delta_RH, 0, 100), where delta_RH is in percentage points.
+Temperature and dew point are unchanged. The identity configuration returns
+the original sample exactly. See `src/WeatherPerturbation.cpp`.
+
+In the controlled sequential historical dry-weather case, delta_RH = -10 pp
+and the wind transformation is identity. Baseline N = 26,880, dry N = 30,768.
+The net count change is 3,888 and the relative change is
+100 * (30,768 - 26,880) / 26,880 = 14.4643%.
+With the documented projected pixel area A = 831.8762352909858 m²,
+net area change = 3,888 * A / 1e6 = approximately 3.23 km².
+This is experimental model sensitivity, not real-fire forecast accuracy.
+See Experiment 018 for the numerical evidence.

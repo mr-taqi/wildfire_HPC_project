@@ -1,0 +1,43 @@
+{
+  "development_parent": "177a55ca837d99b82b9ce2bec5becbfc3c37d487",
+  "start_epoch": 1714122000,
+  "duration_seconds": 1800,
+  "timestep_seconds": 30,
+  "total_cells": 9288592,
+  "cases": [
+    {
+      "case": "implicit",
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "matches_original_arrays": true
+    },
+    {
+      "case": "identity",
+      "reached_cells": 26880,
+      "state_sha256": "bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7",
+      "arrival_sha256": "84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0",
+      "matches_original_arrays": true
+    },
+    {
+      "case": "high_identity",
+      "reached_cells": 66243,
+      "state_sha256": "66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393",
+      "arrival_sha256": "102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d",
+      "matches_original_arrays": true
+    },
+    {
+      "case": "dry",
+      "reached_cells": 30768,
+      "state_sha256": "bc547ab5fb1ff2460642e06fe6c60527f90ab49d9c9d948e881ea67b6c83a15d",
+      "arrival_sha256": "ef677151ce3c951f9db9c0466752650074caae04793a143f53e899428bfcc630",
+      "matches_original_arrays": true
+    }
+  ],
+  "compared_cell_values": 74308736,
+  "failed_hash_comparisons": 0,
+  "calibration": "EXPERIMENTAL",
+  "formal_benchmark": false,
+  "source_sha256": "53e442f7c09e43270da081f885e0be5fc95d1c8d00537eb59c401717fd34263c",
+  "executable_sha256": "aa62e16e2a1874ff9cf22129e2bb807fb3cec5c36da091e08b36a80c5081ae05"
+}

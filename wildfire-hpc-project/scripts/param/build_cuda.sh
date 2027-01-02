@@ -39,6 +39,7 @@ CORE=(
     EnvironmentalSpread
     EnvironmentalRunner
     ScenarioConfig
+    WeatherPerturbation
 )
 
 for name in "${CORE[@]}"; do

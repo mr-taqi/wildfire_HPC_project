@@ -1,0 +1,233 @@
+[PASS] Historical reference hashes verified
+
+========== HISTORICAL CASE: implicit ==========
+========== PORTABLE CONFIGURATION ==========
+Execution mode: SEQUENTIAL
+Configured team size: 1
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Initial burning: 157
+Initial unburned: 4702969
+Excluded: 4512620
+Non-burnable: 72846
+Requested steps: 60
+Timestep seconds: 30
+[PASS] Complete weather-domain mapping
+Scenario parameters: legacy defaults
+reference_rate=0.10000000000000001
+wind_coefficient=0.14999999999999999
+slope_coefficient=2
+humidity_coefficient=1
+reference_humidity=50
+maximum_rate=1
+diagonal_minimum_wind=1
+diagonal_maximum_angle=45
+Step: 1 | Newly ignited: 18 | Total reached: 175
+Step: 10 | Newly ignited: 228 | Total reached: 1702
+Step: 20 | Newly ignited: 440 | Total reached: 5277
+Step: 30 | Newly ignited: 504 | Total reached: 9893
+Step: 40 | Newly ignited: 544 | Total reached: 15055
+Step: 50 | Newly ignited: 577 | Total reached: 20636
+Step: 60 | Newly ignited: 656 | Total reached: 26880
+[PASS] Geographical barriers preserved
+[PASS] Historical ignitions preserved
+[PASS] Persistent arrival validity
+[PASS] Global state accounting
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 26723
+Final burning cells: 26880
+Final unburned cells: 4676246
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.705125
+Weather snapshot seconds: 0.000139
+Propagation seconds: 8.000266
+Simulation loop seconds: 8.000556
+Final audit seconds: 0.068568
+Output seconds: 0.296706
+Physical model calibration: EXPERIMENTAL
+SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED
+[PASS] Exact historical reference hashes: implicit
+Reached cells: 26880
+State SHA256:   bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7
+Arrival SHA256: 84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0
+
+========== HISTORICAL CASE: identity ==========
+========== PORTABLE CONFIGURATION ==========
+Execution mode: SEQUENTIAL
+Configured team size: 1
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Initial burning: 157
+Initial unburned: 4702969
+Excluded: 4512620
+Non-burnable: 72846
+Requested steps: 60
+Timestep seconds: 30
+[PASS] Complete weather-domain mapping
+Scenario parameters: explicit
+reference_rate=0.10000000000000001
+wind_coefficient=0.14999999999999999
+slope_coefficient=2
+humidity_coefficient=1
+reference_humidity=50
+maximum_rate=1
+diagonal_minimum_wind=1
+diagonal_maximum_angle=45
+Weather perturbation: explicit\nwind_speed_multiplier=1
+wind_direction_offset_deg=0
+relative_humidity_offset_pp=0
+Step: 1 | Newly ignited: 18 | Total reached: 175
+Step: 10 | Newly ignited: 228 | Total reached: 1702
+Step: 20 | Newly ignited: 440 | Total reached: 5277
+Step: 30 | Newly ignited: 504 | Total reached: 9893
+Step: 40 | Newly ignited: 544 | Total reached: 15055
+Step: 50 | Newly ignited: 577 | Total reached: 20636
+Step: 60 | Newly ignited: 656 | Total reached: 26880
+[PASS] Geographical barriers preserved
+[PASS] Historical ignitions preserved
+[PASS] Persistent arrival validity
+[PASS] Global state accounting
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 26723
+Final burning cells: 26880
+Final unburned cells: 4676246
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.650258
+Weather snapshot seconds: 0.000120
+Propagation seconds: 7.988950
+Simulation loop seconds: 7.989215
+Final audit seconds: 0.068897
+Output seconds: 0.267126
+Physical model calibration: EXPERIMENTAL
+SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED
+[PASS] Exact historical reference hashes: identity
+Reached cells: 26880
+State SHA256:   bc501812b40a24ed5ec8c32124080f02cd2f7fe0beecd3cf9251ab46e1da9de7
+Arrival SHA256: 84fb62d664981fafb4817a31c832f62576e73d6333c9b9bbbde5a17c3169d5b0
+
+========== HISTORICAL CASE: high_identity ==========
+========== PORTABLE CONFIGURATION ==========
+Execution mode: SEQUENTIAL
+Configured team size: 1
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Initial burning: 157
+Initial unburned: 4702969
+Excluded: 4512620
+Non-burnable: 72846
+Requested steps: 60
+Timestep seconds: 30
+[PASS] Complete weather-domain mapping
+Scenario parameters: explicit
+reference_rate=0.20000000000000001
+wind_coefficient=0.14999999999999999
+slope_coefficient=2
+humidity_coefficient=1
+reference_humidity=50
+maximum_rate=1
+diagonal_minimum_wind=1
+diagonal_maximum_angle=45
+Weather perturbation: explicit\nwind_speed_multiplier=1
+wind_direction_offset_deg=0
+relative_humidity_offset_pp=0
+Step: 1 | Newly ignited: 67 | Total reached: 224
+Step: 10 | Newly ignited: 692 | Total reached: 4351
+Step: 20 | Newly ignited: 994 | Total reached: 12968
+Step: 30 | Newly ignited: 1183 | Total reached: 23563
+Step: 40 | Newly ignited: 1316 | Total reached: 36126
+Step: 50 | Newly ignited: 1529 | Total reached: 50398
+Step: 60 | Newly ignited: 1660 | Total reached: 66243
+[PASS] Geographical barriers preserved
+[PASS] Historical ignitions preserved
+[PASS] Persistent arrival validity
+[PASS] Global state accounting
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 66086
+Final burning cells: 66243
+Final unburned cells: 4636883
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.660036
+Weather snapshot seconds: 0.000112
+Propagation seconds: 8.024968
+Simulation loop seconds: 8.025221
+Final audit seconds: 0.068207
+Output seconds: 0.256648
+Physical model calibration: EXPERIMENTAL
+SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED
+[PASS] Exact historical reference hashes: high_identity
+Reached cells: 66243
+State SHA256:   66cb6bb45c6a5893d72370b0bff7bfbe65a39e9552e84dbc29975b1e2e079393
+Arrival SHA256: 102fb1a1b4ca45779bf0910383247449c3f4a786e2f1c8e6457384895f45698d
+
+========== HISTORICAL CASE: dry ==========
+========== PORTABLE CONFIGURATION ==========
+Execution mode: SEQUENTIAL
+Configured team size: 1
+Rows: 2456
+Columns: 3782
+Total cells: 9288592
+Initial burning: 157
+Initial unburned: 4702969
+Excluded: 4512620
+Non-burnable: 72846
+Requested steps: 60
+Timestep seconds: 30
+[PASS] Complete weather-domain mapping
+Scenario parameters: explicit
+reference_rate=0.10000000000000001
+wind_coefficient=0.14999999999999999
+slope_coefficient=2
+humidity_coefficient=1
+reference_humidity=50
+maximum_rate=1
+diagonal_minimum_wind=1
+diagonal_maximum_angle=45
+Weather perturbation: explicit\nwind_speed_multiplier=1
+wind_direction_offset_deg=0
+relative_humidity_offset_pp=-10
+Step: 1 | Newly ignited: 20 | Total reached: 177
+Step: 10 | Newly ignited: 289 | Total reached: 1950
+Step: 20 | Newly ignited: 479 | Total reached: 6043
+Step: 30 | Newly ignited: 544 | Total reached: 11251
+Step: 40 | Newly ignited: 574 | Total reached: 17095
+Step: 50 | Newly ignited: 706 | Total reached: 23512
+Step: 60 | Newly ignited: 763 | Total reached: 30768
+[PASS] Geographical barriers preserved
+[PASS] Historical ignitions preserved
+[PASS] Persistent arrival validity
+[PASS] Global state accounting
+========== EXECUTION SUMMARY ==========
+Initial burning cells: 157
+Newly ignited cells: 30611
+Final burning cells: 30768
+Final unburned cells: 4672358
+Completed updates: 60
+Elapsed physical seconds: 1800.000000
+Setup seconds: 0.624649
+Weather snapshot seconds: 0.000091
+Propagation seconds: 7.998839
+Simulation loop seconds: 7.999084
+Final audit seconds: 0.067739
+Output seconds: 0.265883
+Physical model calibration: EXPERIMENTAL
+SEQUENTIAL HISTORICAL ENVIRONMENTAL SIMULATION PASSED
+[PASS] Dry configuration changed numerical outputs
+Reached cells: 30768
+State SHA256:   bc547ab5fb1ff2460642e06fe6c60527f90ab49d9c9d948e881ea67b6c83a15d
+Arrival SHA256: ef677151ce3c951f9db9c0466752650074caae04793a143f53e899428bfcc630
+
+========== HISTORICAL NUMERICAL SUMMARY ==========
+implicit : 26880
+identity : 26880
+high_identity : 66243
+dry : 30768
+[PASS] All historical integration cases validated

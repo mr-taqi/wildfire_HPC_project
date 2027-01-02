@@ -1,0 +1,5 @@
+[MODIFIED] src/portable_sequential_sim_main.cpp 2c86ff8dcf6dc490227589f3344512a3457b666f482bd3d7a9803e8d7774a641
+[MODIFIED] scripts/param/build_cuda.sh 51b436b1d6ba4c15cc31c637e2ad9dfc82461c1bacfcde7fdf3dfb3726aaf726
+[CREATED] tests/test_weather_perturbation_cli.py 74dd5097672641c7a3fea9dca29c3d9acad07d95d01af9b8b894f87366f5d437
+[CREATED] configs/weather/dry.conf 0fbc7e6a2c4b1ab1d02fec787091d0a7817365a9e19bbe74dfac85c81bb52d26
+[PASS] Sequential integration installed; no staging or commit

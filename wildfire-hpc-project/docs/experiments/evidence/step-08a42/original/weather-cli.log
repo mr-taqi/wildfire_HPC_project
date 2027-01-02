@@ -1,0 +1,4 @@
+[PASS] Legacy, identity, combined flags, reversed order, high rate and no-output CLI
+[PASS] Dry synthetic reach: 2 -> 4
+[PASS] Repeat perturbation arrays identical
+[PASS] Invalid, missing, duplicate, unknown and premature OpenMP options rejected

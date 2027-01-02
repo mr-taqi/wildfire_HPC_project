@@ -2,6 +2,7 @@
 #include "PortableGrid.hpp"
 #include "ScenarioConfig.hpp"
 #include "WeatherData.hpp"
+#include "WeatherPerturbation.hpp"
 
 #include <charconv>
 #include <chrono>
@@ -53,19 +54,42 @@ void writeArray(const std::string& path, const std::vector<T>& values) {
 int main(int argc, char** argv) {
     try {
         SpreadParameters parameters{};
+        WeatherPerturbationParameters weather_parameters{};
         bool explicit_scenario = false;
-        if (argc >= 3 && std::string(argv[argc - 2]) == "--scenario") {
-            parameters = loadScenario(argv[argc - 1]);
-            explicit_scenario = true;
-            argc -= 2;
-        }
-        portableRequire(argc == 6 || (argc == 7 && std::string(argv[6]).rfind("--", 0) != 0),
+        bool explicit_weather = false;
+        // Keep the positional contract; consume trailing option/value pairs.
+        int positional = 6;
+        if (argc > positional && std::string(argv[positional]).rfind("--", 0) != 0)
+            ++positional;
+        portableRequire(argc >= positional && (argc - positional) % 2 == 0,
             "Usage: wildfire_portable_sequential_sim <grid.bin> <weather.bin> "
-            "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix] [--scenario <file>]");
+            "<start_epoch> <duration_seconds> <timestep_seconds> [output_prefix] "
+            "[--scenario <file>] [--weather-perturbation <file>]");
+        for (int i = positional; i < argc; i += 2) {
+            const std::string option = argv[i];
+            const std::string value = argv[i + 1];
+            portableRequire(!value.empty() && value.rfind("--", 0) != 0,
+                            "Expected configuration file path");
+            if (option == "--scenario") {
+                portableRequire(!explicit_scenario, "Duplicate --scenario");
+                parameters = loadScenario(value);
+                explicit_scenario = true;
+            } else if (option == "--weather-perturbation") {
+                portableRequire(!explicit_weather, "Duplicate --weather-perturbation");
+                weather_parameters = loadWeatherPerturbation(value);
+                explicit_weather = true;
+            } else {
+                throw std::invalid_argument("Unknown option: " + option);
+            }
+        }
+        argc = positional;
+        const WeatherPerturbation perturbation(weather_parameters);
         const char* raw_mode = std::getenv("WILDFIRE_EXECUTION_MODE");
         const std::string mode = raw_mode == nullptr ? "sequential" : raw_mode;
         portableRequire(mode == "sequential" || mode == "openmp", "Invalid WILDFIRE_EXECUTION_MODE");
         const bool parallel = mode == "openmp";
+        portableRequire(!parallel || !explicit_weather,
+                        "Explicit weather perturbations currently require sequential execution");
         int actual_threads = 1;
 #ifdef WILDFIRE_HAS_OPENMP
         if (parallel) {
@@ -166,6 +190,10 @@ int main(int argc, char** argv) {
         std::cout << "Scenario parameters: "
                   << (explicit_scenario ? "explicit" : "legacy defaults") << '\n';
         writeScenario(std::cout, parameters);
+        if (explicit_weather) {
+            std::cout << "Weather perturbation: explicit\n";
+            writeWeatherPerturbation(std::cout, weather_parameters);
+        }
         std::cout.flush();
 
         const auto simulation_start = Clock::now();
@@ -178,7 +206,8 @@ int main(int argc, char** argv) {
             snapshot_seconds += seconds(snapshot_start);
             const auto propagation_start = Clock::now();
             const auto result = runner.step(*fire, [&](std::uint32_t target) {
-                return weather.sample(target, snapshot);
+                const auto sample = weather.sample(target, snapshot);
+                return explicit_weather ? perturbation.apply(sample) : sample;
             }, parallel);
             propagation_seconds += seconds(propagation_start);
             portableRequire(result.timestep == static_cast<std::size_t>(k) &&

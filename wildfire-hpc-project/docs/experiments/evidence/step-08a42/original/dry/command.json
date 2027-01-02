@@ -1,0 +1,13 @@
+[
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/step08a42-fn9lhw/release/wildfire_portable_sequential_sim",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/simulation/experiment_010a/nainital_grid_v1.bin",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/data/processed/era5/cpp_input/nainital_weather_v1.bin",
+  "1714122000",
+  "1800",
+  "30",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/build/step08a42-fn9lhw/dry/result",
+  "--scenario",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/configs/scenarios/baseline.conf",
+  "--weather-perturbation",
+  "/Users/taqiuddinsyed/Desktop/CDAC_Project/wildfire-hpc-project/configs/weather/dry.conf"
+]
