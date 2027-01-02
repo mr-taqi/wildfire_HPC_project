@@ -1,0 +1,7 @@
+[CREATED] configs/weather/baseline.conf 1973ea002b9172131146e4295f3871f50e7e219a4ad572db92464cb314cae41a
+[CREATED] docs/experiments/017_weather_perturbation.md 6863edc6dcb74de59f92d417752ad0c31c0f98e2cb03cb0ed96e80bf057ddc01
+[CREATED] include/WeatherPerturbation.hpp b3b383fed8e9758df599a1d68478caa3bbfb425ebc14077fd2e039380be76314
+[CREATED] src/WeatherPerturbation.cpp 3e6ebb6349e823751259f9a41d6a6a4d85fa9724cda5df5b9078455f02bd8a99
+[CREATED] tests/test_weather_perturbation.cpp 8f3ea4e11e990ad7f13633f11e766a5731bade8b0e603599f4e73625ba3f9abd
+[MODIFIED] CMakeLists.txt 3eaefb8e44c4676e8a791b465ee99d4ec68f37c6e34588527cae298de9ae6ebb
+[PASS] Foundation installed; no Git staging or commit performed.
