@@ -1,0 +1,7 @@
+{
+  "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+  "numpy": "2.5.5",
+  "rasterio": "1.5.2",
+  "git_parent": "6b9a1b309e95d56600bdc1f9725609ee0399a29c",
+  "backend": "SEQUENTIAL"
+}
